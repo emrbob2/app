@@ -55,7 +55,6 @@ class Clientes(models.Model):
     zona = models.ForeignKey(Zona, on_delete=models.SET_NULL, null=True)
     sector_industrial = models.ForeignKey(SectorIndustrial, on_delete=models.SET_NULL, null=True)
     logo = models.ImageField(upload_to="logos/", null=True, blank=True)
-    razon_social = models.CharField(max_length=150, null=True, blank=True)
     ruc = models.CharField(max_length=20, null=True, blank=True)
     direccion = models.CharField(max_length=200, null=True, blank=True)
 
