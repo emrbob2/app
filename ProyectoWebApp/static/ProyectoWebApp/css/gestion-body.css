@@ -1,0 +1,12 @@
+body {
+  padding-top: 10px;    /* espacio arriba */
+  padding-right: 5px;  /* espacio a la derecha */
+  padding-bottom: 0px; /* espacio abajo */
+  padding-left: 5px;   /* espacio a la izquierda */
+}
+
+.contenedor{
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}

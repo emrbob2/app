@@ -1,0 +1,23 @@
+footer {
+  background-color: #000000;   /* Fondo negro */
+  color: #ffffff;              /* Texto blanco */
+  padding: 20px 0;             /* Espaciado arriba y abajo */
+  
+  display: flex;               /* Activamos Flexbox */
+  flex-direction: column;      /* Contenido en columna */
+  justify-content: center;     /* Centrar verticalmente */
+  align-items: center;         /* Centrar horizontalmente */
+
+  min-height: 100px;           /* Altura mínima del footer */
+  text-align: center;          /* Texto centrado */
+  font-size: 0.9rem;           /* Tamaño de letra */
+}
+
+footer a {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+footer a:hover {
+  color: #ff1f4c; /* un rojo elegante al pasar el mouse */
+}

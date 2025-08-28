@@ -1,0 +1,40 @@
+[
+  {
+    "model": "ProyectoWebApp.provincia", 
+    "pk": 1, 
+    "fields": {
+        "provincia": "Azuay",
+         "slug": "azuay"
+         }
+        },
+  {
+    "model": "ProyectoWebApp.provincia",
+     "pk": 2, 
+     "fields": {
+        "provincia": "Bolívar", 
+        "slug": "bolivar"
+        }
+    },
+  {"model": "ProyectoWebApp.provincia", "pk": 3, "fields": {"provincia": "Cañar", "slug": "canar"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 4, "fields": {"provincia": "Carchi", "slug": "carchi"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 5, "fields": {"provincia": "Chimborazo", "slug": "chimborazo"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 6, "fields": {"provincia": "Cotopaxi", "slug": "cotopaxi"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 7, "fields": {"provincia": "El Oro", "slug": "el-oro"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 8, "fields": {"provincia": "Esmeraldas", "slug": "esmeraldas"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 9, "fields": {"provincia": "Galápagos", "slug": "galapagos"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 10, "fields": {"provincia": "Guayas", "slug": "guayas"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 11, "fields": {"provincia": "Imbabura", "slug": "imbabura"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 12, "fields": {"provincia": "Loja", "slug": "loja"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 13, "fields": {"provincia": "Los Ríos", "slug": "los-rios"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 14, "fields": {"provincia": "Manabí", "slug": "manabi"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 15, "fields": {"provincia": "Morona Santiago", "slug": "morona-santiago"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 16, "fields": {"provincia": "Napo", "slug": "napo"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 17, "fields": {"provincia": "Orellana", "slug": "orellana"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 18, "fields": {"provincia": "Pastaza", "slug": "pastaza"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 19, "fields": {"provincia": "Pichincha", "slug": "pichincha"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 20, "fields": {"provincia": "Santa Elena", "slug": "santa-elena"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 21, "fields": {"provincia": "Santo Domingo de los Tsáchilas", "slug": "santo-domingo"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 22, "fields": {"provincia": "Sucumbíos", "slug": "sucumbios"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 23, "fields": {"provincia": "Tungurahua", "slug": "tungurahua"}},
+  {"model": "ProyectoWebApp.provincia", "pk": 24, "fields": {"provincia": "Zamora Chinchipe", "slug": "zamora-chinchipe"}}
+]

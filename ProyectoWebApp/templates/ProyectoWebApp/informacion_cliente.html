@@ -1,0 +1,326 @@
+{% extends "ProyectoWebApp/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- CSS personalizado -->
+<link href="{% static 'ProyectoWebApp/css/gestion-slider.css' %}" rel="stylesheet">
+<link href="{% static 'ProyectoWebApp/css/gestion-form.css' %}" rel="stylesheet">
+
+
+<main>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Columna izquierda -->
+            <div class="col-12 col-md-6 d-flex align-items-center">
+                <!-- Aquí puedes poner un logo o dejar vacío -->
+            </div>
+
+            <!-- Columna derecha -->
+            <div class="col-12 col-md-6 d-flex justify-content-end align-items-center p-3">
+                <nav class="d-flex align-items-center">
+                    <a href="#" class="d-flex align-items-center me-3 text-decoration-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18">
+                            <path d="M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm9 11a1 1 0 0 1-2 0v-2a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3v2a1 1 0 0 1-2 0v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2z"/>
+                        </svg>
+                        <span class="ms-2">Juan Pérez</span>
+                    </a>
+                    <a href="#" class="btn btn-sm btn-outline-danger">Cerrar sesión</a>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <section>
+        <div class="row">
+            <div>
+                <form id="msform" class="container" autocomplete="off" action="{% url 'create_informacion_cliente' %}" method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Fieldset 1: Datos de la empresa -->
+                    <fieldset class="active">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-12 col-md-3">
+                                            <aside>
+                                                <a href="#" onclick="document.getElementById('logo_empresa').click(); return false;" class="d-flex flex-column align-items-center text-decoration-none">
+                                                    <img id="preview_logo" src="{% static 'ProyectoWebApp/vendor/icons/picture2.svg'%}" alt="Información" width="175" height="175" class="mb-2">
+                                                    <span>Subir imagen</span>
+                                                </a>
+                                                <input type="file" id="logo_empresa" name="logo_empresa" class="d-none" accept="image/*">
+                                            </aside>
+                                        </div>
+
+                                        <div class="col-12 col-md-9">
+                                            <!-- Inicio Información de Empresa -->
+                                                <div class="card shadow-lg border-1 rounded-3 tarjeta">
+                                                    <div class="card-header text-white text-center">
+                                                        Datos de la Empresa
+                                                    </div>
+
+                                                    <div class="card-body">
+                                                        <div class="row g-3">
+                                                            <!-- Nombre Comercial -->
+                                                            <div class="col-12 col-sm-6 col-md-4">
+                                                                <label for="nombre_comercial" class="form-label fw-semibold">Nombre Comercial*</label>
+                                                                <input required type="text" id="nombre_comercial" name="nombre_comercial" 
+                                                                    class="form-control custom-input" autocomplete="organization" maxlength="50" 
+                                                                    placeholder="Ej: Mi Empresa S.A.">
+                                                            </div>
+
+                                                            <!-- Razón Social -->
+                                                            <div class="col-12 col-sm-6 col-md-4">
+                                                                <label for="razon_social" class="form-label fw-semibold">Razón Social*</label>
+                                                                <input required type="text" id="razon_social" name="razon_social" 
+                                                                    class="form-control custom-input" autocomplete="organization" maxlength="50" 
+                                                                    placeholder="Ej: Mi Empresa Legal">
+                                                            </div>
+
+                                                            <!-- RUC -->
+                                                            <div class="col-12 col-sm-6 col-md-4">
+                                                                <label for="ruc" class="form-label fw-semibold">RUC*</label>
+                                                                <input required type="number" id="ruc" name="ruc" 
+                                                                    class="form-control custom-input" autocomplete="off" maxlength="13" 
+                                                                    placeholder="Ej: 1790012345001">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <!-- Fin Información de Empresa -->
+                                            
+                                            <!-- Inicio Ubicacion de Empresa -->
+                                                <div class="card shadow-lg border-1 rounded-3 tarjeta">
+                                                    <div class="card-header text-white text-center">
+                                                        Ubicación de la Empresa
+                                                    </div>
+
+                                                    <div class="card-body">
+                                                        <div class="row g-3">
+                                                            <!-- Provincia -->
+
+                                                                <div class="col-12 col-sm-6 col-md-4">
+                                                                    <label for="provincia" class="form-label fw-semibold">Provincia*</label>
+                                                                    <select required id="provincia" name="provincia" class="form-select custom-input">
+                                                                        <option value="">-- Seleccione una Provincia --</option>
+                                                                        {% for provincia in provincias %}
+                                                                            <option value="{{ provincia.id }}">{{ provincia.provincia }}</option>
+                                                                        {% endfor %}
+                                                                    </select>
+                                                                </div>
+
+                                                            <!-- Ciudad -->
+                                                            <div class="col-12 col-sm-6 col-md-4">
+                                                                <label for="ciudad" class="form-label fw-semibold">Ciudad*</label>
+                                                                <select required id="ciudad" name="ciudad" class="form-select custom-input">
+                                                                    <option value="">-- Seleccione Ciudad --</option>
+                                                                    {% for ciu in ciudades %}
+                                                                        <option value="{{ ciu.id }}">{{ ciu.ciudad }}</option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            </div>
+
+                                                            <!-- Dirección -->
+                                                            <div class="col-12 col-sm-6 col-md-4">
+                                                                <label for="direccion" class="form-label fw-semibold">Dirección*</label>
+                                                                <input required type="text" id="direccion" name="direccion" 
+                                                                    class="form-control custom-input" maxlength="50" 
+                                                                    placeholder="Ej: Dirección de empresa" autocomplete="street-address">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <!-- Fin Información de Empresa -->
+
+                                            <!-- Otra Informacion de Empresa -->
+                                                <div class="card shadow-lg border-1 rounded-3 tarjeta">
+                                                    <div class="card-header text-white text-center">
+                                                        Adicional de la Empresa
+                                                    </div>
+
+                                                    <div class="card-body">
+                                                        <div class="row g-3">
+                                                            <!-- Zona Industrial -->
+                                                            <div class="col-12 col-sm-6 col-md-4">
+                                                                <label for="zona_industrial" class="form-label fw-semibold">Seleccione Zona Industrial*</label>
+                                                                <select required id="zona_industrial" name="zona_industrial" class="form-select custom-input">
+                                                                    <option value="">-- Seleccione Zona --</option>
+                                                                    {% for zona in zonas %}
+                                                                        <option value="{{ zona.id }}">{{ zona.nombre }}</option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            </div>
+
+                                                            <!-- Tipo de Cliente -->
+                                                                <div class="col-12 col-sm-6 col-md-4">
+                                                                    <label for="tipo_cliente" class="form-label fw-semibold">Tipo de Cliente*</label>
+                                                                    <select required id="tipo_cliente" name="tipo_cliente" class="form-select custom-input">
+                                                                        <option value="">-- Seleccione Tipo Cliente --</option>
+                                                                            {% for tipo in tipos_cliente %}
+                                                                                <option value="{{ tipo.id }}">{{ tipo.tipo_cliente }}</option>
+                                                                            {% endfor %}
+                                                                    </select>
+                                                                </div>
+
+                                                            <!-- Sector Industrial -->
+                                                        <div class="col-12 col-sm-6 col-md-4">
+                                                            <label for="sector_industrial" class="form-label fw-semibold">Sector Industrial*</label>
+                                                            <select required id="sector_industrial" name="sector_industrial" class="form-select custom-input">
+                                                                <option value="">-- Seleccione el Sector --</option>
+                                                                {% for s in sector_industrial %}
+                                                                    <option value="{{ s.id }}">{{ s.sector_industrial }}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </div>
+
+
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="card-footer text-end">
+                                                        <input type="button" class="next action-button btn btn-primary px-4" value="Next"/>
+                                                    </div>
+                                                </div>
+                                            <!-- Fin Otra informacion de Empresa -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+
+                    <!-- Fieldset 2: Contactos -->
+                    <fieldset>
+                        <div class="card shadow-lg border-1 rounded-3 tarjeta">
+                            <div class="card-header text-white text-center">Información de Contactos</div>
+                            <div class="card-body">
+                                <div id="contactos-container">
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col-12 col-md-3">
+                                            <label for="nombre_1" class="form-label fw-semibold">Nombre</label>
+                                            <input type="text" id="nombre_1" name="nombre[]" class="form-control mb-1" placeholder="Ej: Juan Perez">
+                                        </div>
+                                        <div class="col-12 col-md-3">
+                                            <label for="cargo_1" class="form-label fw-semibold">Cargo</label>
+                                            <input type="text" id="cargo_1" name="cargo[]" class="form-control mb-1" placeholder="Ej: Administrador">
+                                        </div>
+                                        <div class="col-12 col-md-3">
+                                            <label for="telefono_1" class="form-label fw-semibold">Teléfono</label>
+                                            <input type="text" id="telefono_1" name="telefono[]" class="form-control mb-1" placeholder="Ej: 096909090">
+                                        </div>
+                                        <div class="col-12 col-md-3">
+                                            <label for="email_1"class="form-label fw-semibold">Email</label>
+                                            <input type="email" id="email_1" name="email_contacto[]" class="form-control mb-1" placeholder="Ej: usuario@dominio.com">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <button type="button" id="agregar-contacto" class="btn btn-secondary px-3">Agregar Contacto</button>
+                                </div>
+
+                                <div class="card-footer text-end">
+                                    <input type="button" class="previous action-button-previous btn btn-secondary px-4" value="Previous"/>
+                                    <input type="button" class="next action-button btn btn-primary px-4" value="Next"/>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- Fieldset 3: Equipos -->
+<!-- Fieldset 3: Equipos -->
+                    <fieldset>
+                        <div class="card shadow-lg border-1 rounded-3 tarjeta">
+                            <div class="card-header text-white text-center">Agregar Equipos</div>
+                                <div class="card-body">
+                                    <div id="equipos-container">
+                                        <!-- Primer equipo -->
+                                        <div class="equipo-item border rounded p-3 mb-4 shadow-sm">
+                                            <div class="row g-2 align-items-start">
+                                                <!-- Columna de imagen -->
+                                                <div class="col-12 col-md-6 d-flex justify-content-center">
+                                                    <aside>
+                                                        <a href="#" onclick="document.getElementById('imagen_equipo_1').click(); return false;" class="d-flex flex-column align-items-center text-decoration-none">
+                                                            <img id="preview_equipo_1" src="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}" alt="Información" width="175" height="175" class="mb-2">
+                                                            <span>Subir imagen</span>
+                                                        </a>
+                                                        <input type="file" id="imagen_equipo_1" name="imagen_equipo[]" class="d-none" accept="image/*">
+                                                    </aside>
+                                                </div>
+
+                                                <!-- Columna de campos -->
+                                                <div class="col-12 col-md-6">
+                                                        <div class="mb-3">
+                                                            <label for="equipo_1" class="form-label fw-semibold">Nombre Equipo*</label>
+                                                            <input type="text" id="equipo_1" name="equipo[]" class="form-control" placeholder="Ej: Teléfono">
+                                                        </div>
+                                               
+                                                        <div class="mb-3">
+                                                            <label for="tipo_equipo_1" class="form-label fw-semibold">Tipo Equipo*</label>
+                                                            <input type="text" id="tipo_equipo_1" name="tipo_equipo[]" class="form-control" placeholder="Ej: Inalámbrico">
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            <!-- Análisis de Agua -->
+                                            <div class="card-header text-white text-center bg-secondary mt-3">Análisis de Agua</div>
+                                                <table class="table table-bordered align-middle">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th>Variable</th>
+                                                            <th>Valor Mínimo</th>
+                                                            <th>Valor Máximo</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr><td>Alcalinidad P</td><td><input type="text" name="min_alcalinidad_p_1" class="form-control"></td><td><input type="text" name="max_alcalinidad_p_1" class="form-control"></td></tr>
+                                                        <tr><td>Alcalinidad M</td><td><input type="text" name="min_alcalinidad_m_1" class="form-control"></td><td><input type="text" name="max_alcalinidad_m_1" class="form-control"></td></tr>
+                                                        <tr><td>Alcalinidad Carbonatos</td><td><input type="text" name="min_alcalinidad_carbonatos_1" class="form-control"></td><td><input type="text" name="max_alcalinidad_carbonatos_1" class="form-control"></td></tr>
+                                                        <tr><td>Alcalinidad Bicarbonatos</td><td><input type="text" name="min_alcalinidad_bicarbonatos_1" class="form-control"></td><td><input type="text" name="max_alcalinidad_bicarbonatos_1" class="form-control"></td></tr>
+                                                        <tr><td>Alcalinidad Hidróxidos</td><td><input type="text" name="min_alcalinidad_hidroxidos_1" class="form-control"></td><td><input type="text" name="max_alcalinidad_hidroxidos_1" class="form-control"></td></tr>
+                                                        <tr><td>Dureza Total</td><td><input type="text" name="min_dureza_total_1" class="form-control"></td><td><input type="text" name="max_dureza_total_1" class="form-control"></td></tr>
+                                                        <tr><td>Hierro</td><td><input type="text" name="min_hierro_1" class="form-control"></td><td><input type="text" name="max_hierro_1" class="form-control"></td></tr>
+                                                        <tr><td>Oxígeno Disuelto</td><td><input type="text" name="min_oxigeno_disuelto_1" class="form-control"></td><td><input type="text" name="max_oxigeno_disuelto_1" class="form-control"></td></tr>
+                                                        <tr><td>Sulfito</td><td><input type="text" name="min_sulfito_1" class="form-control"></td><td><input type="text" name="max_sulfito_1" class="form-control"></td></tr>
+                                                        <tr><td>Fosfato</td><td><input type="text" name="min_fosfato_1" class="form-control"></td><td><input type="text" name="max_fosfato_1" class="form-control"></td></tr>
+                                                        <tr><td>Posca Residual</td><td><input type="text" name="min_posca_residual_1" class="form-control"></td><td><input type="text" name="max_posca_residual_1" class="form-control"></td></tr>
+                                                        <tr><td>Sólidos Suspendidos</td><td><input type="text" name="min_solidos_suspendidos_1" class="form-control"></td><td><input type="text" name="max_solidos_suspendidos_1" class="form-control"></td></tr>
+                                                        <tr><td>Sólidos Totales</td><td><input type="text" name="min_solidos_totales_1" class="form-control"></td><td><input type="text" name="max_solidos_totales_1" class="form-control"></td></tr>
+                                                        <tr><td>Conductividad</td><td><input type="text" name="min_conductividad_1" class="form-control"></td><td><input type="text" name="max_conductividad_1" class="form-control"></td></tr>
+                                                        <tr><td>Cloruros</td><td><input type="text" name="min_cloruros_1" class="form-control"></td><td><input type="text" name="max_cloruros_1" class="form-control"></td></tr>
+                                                        <tr><td>pH</td><td><input type="text" name="min_ph_1" class="form-control"></td><td><input type="text" name="max_ph_1" class="form-control"></td></tr>
+                                                        <tr><td>Ciclos de Concentración</td><td><input type="text" name="min_ciclos_concentracion_1" class="form-control"></td><td><input type="text" name="max_ciclos_concentracion_1" class="form-control"></td></tr>
+                                                        <tr><td>% Purga</td><td><input type="text" name="min_purga_1" class="form-control"></td><td><input type="text" name="max_purga_1" class="form-control"></td></tr>
+                                                        <tr><td>Sílice</td><td><input type="text" name="min_silice_1" class="form-control"></td><td><input type="text" name="max_silice_1" class="form-control"></td></tr>
+                                                        <tr><td>Índice de Langellier</td><td><input type="text" name="min_indice_langellier_1" class="form-control"></td><td><input type="text" name="max_indice_langellier_1" class="form-control"></td></tr>
+                                                        <tr><td>Nitritos</td><td><input type="text" name="min_nitritos_1" class="form-control"></td><td><input type="text" name="max_nitritos_1" class="form-control"></td></tr>
+                                                        <tr><td>Turbidez</td><td><input type="text" name="min_turbidez_1" class="form-control"></td><td><input type="text" name="max_turbidez_1" class="form-control"></td></tr>
+                                                        <tr><td>% Transporte de Dureza</td><td><input type="text" name="min_transporte_dureza_1" class="form-control"></td><td><input type="text" name="max_transporte_dureza_1" class="form-control"></td></tr>
+                                                        <tr><td>% Transporte de Sílice</td><td><input type="text" name="min_transporte_silice_1" class="form-control"></td><td><input type="text" name="max_transporte_silice_1" class="form-control"></td></tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                    </div>
+
+                                <div class="mb-3">
+                                    <button type="button" id="agregar-equipo" class="btn btn-secondary px-3">Agregar Equipo</button>
+                                </div>
+
+                                <div class="card-footer text-end">
+                                    <input type="button" class="previous action-button-previous btn btn-secondary px-4" value="Previous"/>
+                                    <input type="submit" class="next action-button btn btn-primary px-4" value="Guardar"/>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                </form>
+        </div>
+    </section>
+</main>
+
+<!-- Scripts -->
+<script src="{% static 'ProyectoWebApp/js/multistep.js' %}"></script>
+<script src="{% static 'ProyectoWebApp/js/agregar_contacto.js' %}"></script>
+<script src="{% static 'ProyectoWebApp/js/agregar_equipo.js' %}"></script>
+<script src="{% static 'ProyectoWebApp/js/reemplazar_imagen.js' %}"></script>
+
+{% endblock %}

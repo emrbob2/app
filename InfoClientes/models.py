@@ -1,0 +1,84 @@
+from django.db import models
+from django.utils import timezone
+
+
+
+# Modelo abstracto para auditoría
+class BaseModel(models.Model):
+    fecha_creacion = models.DateTimeField(default=timezone.now, editable=False)
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+# Provincias
+class Provincia(models.Model):
+    nombre = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.nombre
+
+# Ciudad como texto simple
+class Ciudad(models.Model):
+    nombre = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.nombre
+
+# Zonas
+class Zona(models.Model):
+    nombre = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.nombre
+
+# Tipo de cliente
+class TipoCliente(models.Model):
+    nombre = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.nombre
+
+# Sector Industrial
+class SectorIndustrial(models.Model):
+    nombre = models.CharField(max_length=150)
+
+    def __str__(self):
+        return self.nombre
+
+# Clientes
+class Clientes(models.Model):
+    nombre = models.CharField(max_length=150)
+    tipo_cliente = models.ForeignKey(TipoCliente, on_delete=models.SET_NULL, null=True)
+    provincia = models.ForeignKey(Provincia, on_delete=models.SET_NULL, null=True)
+    ciudad = models.CharField(max_length=100)  # Ahora es CharField
+    zona = models.ForeignKey(Zona, on_delete=models.SET_NULL, null=True)
+    sector_industrial = models.ForeignKey(SectorIndustrial, on_delete=models.SET_NULL, null=True)
+    logo = models.ImageField(upload_to="logos/", null=True, blank=True)
+    razon_social = models.CharField(max_length=150, null=True, blank=True)
+    ruc = models.CharField(max_length=20, null=True, blank=True)
+    direccion = models.CharField(max_length=200, null=True, blank=True)
+
+    def __str__(self):
+        return self.nombre
+
+# Equipos asociados a clientes
+class Equipo(models.Model):
+    nombre = models.CharField(max_length=150)
+    cliente = models.ForeignKey(Clientes, on_delete=models.CASCADE)
+    tipo = models.CharField(max_length=100, null=True, blank=True)
+    imagen = models.ImageField(upload_to="equipos/", null=True, blank=True)
+
+    def __str__(self):
+        return self.nombre
+
+# Análisis de agua por cliente
+class AnalisisAgua(models.Model):
+    cliente = models.ForeignKey(Clientes, on_delete=models.CASCADE)
+    fecha = models.DateField(auto_now_add=True)
+    variable = models.CharField(max_length=100, null=True, blank=True)
+    min_val = models.FloatField(null=True, blank=True)
+    max_val = models.FloatField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.cliente.nombre} - {self.fecha}"

@@ -1,0 +1,32 @@
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment / virtualenv
+venv/
+env/
+.venv/
+
+# Django migrations
+*/migrations/*.pyc
+*/migrations/*.py
+!*/migrations/__init__.py
+
+# Database
+*.sqlite3
+
+# Media / uploads
+media/
+*.log
+
+# IDEs
+.vscode/
+.idea/
+*.suo
+*.user
+*.pyproj
+
+# OS files
+.DS_Store
+Thumbs.db
