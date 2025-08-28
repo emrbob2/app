@@ -1,37 +1,77 @@
-# Byte-compiled / cache files
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
-*.pyc
 
-# Environment / virtualenv
-venv/
-env/
-.venv/
+# C extensions
+*.so
 
-# Django migrations
-*/migrations/*.pyc
-*/migrations/*.py
-!*/migrations/__init__.py
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
 
-# Database
-*.sqlite3
-
-# Media / uploads
-media/
+# Django stuff:
 *.log
+*.pot
+*.pyc
+db.sqlite3
+db.sqlite3-journal
 
-# IDEs
+# Media (subidas locales)
+media/
+uploads/
+
+# Static (generadas automáticamente)
+staticfiles/
+static/
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+*.hypothesis/
+.pytest_cache/
+cover/
+
+# IDEs and editors
 .vscode/
 .idea/
-*.suo
-*.user
-*.pyproj
+*.sublime-project
+*.sublime-workspace
 
-# OS files
-.DS_Store
-Thumbs.db
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
 
-
-
+# Migrations (opcional si quieres versionarlas, normalmente sí se versionan)
+# */migrations/*.py
+# !*/migrations/__init__.py
 
