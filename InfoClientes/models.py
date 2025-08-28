@@ -15,12 +15,20 @@ class BaseModel(models.Model):
 class Provincia(models.Model):
     nombre = models.CharField(max_length=100)
 
+    class Meta:
+        verbose_name = "Provincia"
+        verbose_name_plural = "Provincias"
+
     def __str__(self):
         return self.nombre
 
 # Ciudad como texto simple
 class Ciudad(models.Model):
     nombre = models.CharField(max_length=100)
+
+    class Meta:
+        verbose_name = "Ciudad"
+        verbose_name_plural = "Ciudades"
 
     def __str__(self):
         return self.nombre
@@ -29,12 +37,21 @@ class Ciudad(models.Model):
 class Zona(models.Model):
     nombre = models.CharField(max_length=100)
 
+    class Meta:
+        verbose_name = "Zona"
+        verbose_name_plural = "Zonas"
+
     def __str__(self):
         return self.nombre
 
 # Tipo de cliente
 class TipoCliente(models.Model):
     nombre = models.CharField(max_length=100)
+
+    class Meta:
+        verbose_name = "Tipo de cliente"
+        verbose_name_plural = "Tipos de cliente"
+        ordering = ["nombre"]
 
     def __str__(self):
         return self.nombre
@@ -43,11 +60,15 @@ class TipoCliente(models.Model):
 class SectorIndustrial(models.Model):
     nombre = models.CharField(max_length=150)
 
+    class Meta:
+        verbose_name = "Sector industrial"
+        verbose_name_plural = "Sectores industriales"
+
     def __str__(self):
         return self.nombre
 
 # Clientes
-class Clientes(models.Model):
+class Clientes(BaseModel):
     nombre = models.CharField(max_length=150)
     tipo_cliente = models.ForeignKey(TipoCliente, on_delete=models.SET_NULL, null=True)
     provincia = models.ForeignKey(Provincia, on_delete=models.SET_NULL, null=True)
@@ -57,6 +78,10 @@ class Clientes(models.Model):
     logo = models.ImageField(upload_to="logos/", null=True, blank=True)
     ruc = models.CharField(max_length=20, null=True, blank=True)
     direccion = models.CharField(max_length=200, null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Cliente"
+        verbose_name_plural = "Clientes"  # <-- Esto evita "Clientess"
 
     def __str__(self):
         return self.nombre
@@ -78,6 +103,10 @@ class AnalisisAgua(models.Model):
     variable = models.CharField(max_length=100, null=True, blank=True)
     min_val = models.FloatField(null=True, blank=True)
     max_val = models.FloatField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Análisis de agua"
+        verbose_name_plural = "Análisis de agua"
 
     def __str__(self):
         return f"{self.cliente.nombre} - {self.fecha}"

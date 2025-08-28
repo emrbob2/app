@@ -159,7 +159,7 @@
                                                             <label for="sector_industrial" class="form-label fw-semibold">Sector Industrial*</label>
                                                             <select required id="sector_industrial" name="sector_industrial" class="form-select custom-input">
                                                                 <option value="" disabled selected>-- Seleccione el Sector --</option>
-                                                                {% for s in sector_industrial %}
+                                                                {% for s in sectores %}
                                                                     <option value="{{ s.id }}">{{ s.nombre }}</option>
                                                                 {% endfor %}
                                                             </select>

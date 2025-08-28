@@ -35,12 +35,14 @@ def informacion_cliente(request):
         'ciudades': ciudades,
         'zonas': zonas,
         'tipos_cliente': tipos_cliente,
-        'sectores': sectores,
+        'sectores': sectores,  # ← Cambio aquí: nombre coincide con el template
         'clientes': clientes,
         'equipos': equipos,
         'analisis': analisis,
     }
+
     return render(request, 'ProyectoWebApp/informacion_cliente.html', context)
+
 
 ### Guardar los datos de información cliente
 def create_informacion_cliente(request):
@@ -99,7 +101,6 @@ def create_informacion_cliente(request):
 
         # Crear y guardar cliente
         provincia_obj = Provincia.objects.get(id=provincia) if provincia else None
-        ciudad_obj = Ciudad.objects.get(id=ciudad) if ciudad else None
         zona_obj = Zona.objects.get(id=zona_industrial) if zona_industrial else None
         tipo_cliente_obj = TipoCliente.objects.get(id=tipo_cliente) if tipo_cliente else None
         sector_obj = SectorIndustrial.objects.get(id=sector_industrial) if sector_industrial else None
