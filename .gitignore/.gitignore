@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 *$py.class
+*.pyc
 
 # Environment / virtualenv
 venv/
@@ -30,3 +31,7 @@ media/
 # OS files
 .DS_Store
 Thumbs.db
+
+
+
+

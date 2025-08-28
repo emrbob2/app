@@ -56,49 +56,75 @@
                                                                     <thead class="table-primary">
                                                                         <tr>
                                                                             <th scope="col" class="d-none d-md-table-cell">Logo</th>
-                                                                            <th scope="col">Nombre Comercial</th>
-                                                                            <th scope="col" class="d-none d-md-table-cell">Razón Social</th>
-                                                                            <th scope="col">RUC</th>
+                                                                            <th scope="col">Nombre Comercial</th>                                                                            <th scope="col">RUC</th>
                                                                             <th scope="col" class="d-none d-md-table-cell">Provincia</th>
                                                                             <th scope="col">Ciudad</th>
                                                                             <th scope="col" class="d-none d-md-table-cell">Dirección</th>
                                                                             <th scope="col" class="d-none d-md-table-cell">Zona Industrial</th>
                                                                             <th scope="col">Tipo de Cliente</th>
                                                                             <th scope="col" class="d-none d-md-table-cell">Sector Industrial</th>
-                                                                            <th scope="col">Acciones</th>
-                                                                                                                                                </tr>
+                                                                            <th scope="col">Acciones</th>                                                                                                                                       </tr>
                                                                     </thead>
-                                                                        <tbody>
-                                                                            {% for cliente in clientes %}
-                                                                            <tr>
-                                                                                <td class="d-none d-md-table-cell">
-                                                                                    {% if cliente.logo %}
-                                                                                        <img src="{{ cliente.logo.url }}" alt="Logo {{ cliente.nombre_comercial }}" width="60" height="60" class="img-thumbnail">
+                                                                            <tbody>
+                                                                                {% for cliente in clientes %}
+                                                                                <tr>
+                                                                                    <td class="d-none d-md-table-cell">
+                                                                                        {% if cliente.logo %}
+                                                                                            <img src="{{ cliente.logo.url }}" alt="Logo {{ cliente.nombre_comercial }}" width="60" height="60" class="img-thumbnail">
+                                                                                        {% else %}
+                                                                                            <span class="text-muted">Sin Logo</span>
+                                                                                        {% endif %}
+                                                                                    </td>
 
-                                                                                    {% else %}
-                                                                                        <span class="text-muted">Sin Logo</span>
-                                                                                    {% endif %}
-                                                                                </td>
-                                                                                <td>{{ cliente.nombre_comercial }}</td>
-                                                                                <td class="d-none d-md-table-cell">{{ cliente.razon_social }}</td>
-                                                                                <td>{{ cliente.ruc }}</td>
-                                                                                <td class="d-none d-md-table-cell">{{ cliente.provincia }}</td>
-                                                                                <td>{{ cliente.ciudad }}</td>
-                                                                                <td class="d-none d-md-table-cell">{{ cliente.direccion }}</td>
-                                                                                <td class="d-none d-md-table-cell">{{ cliente.zona_industrial }}</td>
-                                                                                <td>{{ cliente.tipo_cliente }}</td>
-                                                                                <td class="d-none d-md-table-cell">{{ cliente.sector_industrial }}</td>
-                                                                                <td>
-                                                                                    {# <a href="{% url 'editar_cliente' cliente.id %}" class="btn btn-sm btn-warning">Editar</a> #}
-                        
-                                                                                </td>
-                                                                            </tr>
-                                                                            {% empty %}
-                                                                            <tr>
-                                                                                <td colspan="7" class="text-center text-muted">No hay clientes registrados</td>
-                                                                            </tr>
-                                                                            {% endfor %}
-                                                                        </tbody>
+                                                                                    <td>{{ cliente.nombre_comercial }}</td>
+                                                                                    <td>{{ cliente.ruc }}</td>
+
+                                                                                    <td class="d-none d-md-table-cell">
+                                                                                        {% if cliente.provincia %}
+                                                                                            {{ cliente.provincia.provincia }}
+                                                                                        {% else %}
+                                                                                            Sin Provincia
+                                                                                        {% endif %}
+                                                                                    </td>
+
+                                                                                    <td>{{ cliente.ciudad }}</td>
+
+                                                                                    <td class="d-none d-md-table-cell">{{ cliente.direccion }}</td>
+
+                                                                                    <td class="d-none d-md-table-cell">
+                                                                                        {% if cliente.zona %}
+                                                                                            {{ cliente.zona.nombre }}
+                                                                                        {% else %}
+                                                                                            Sin Zona
+                                                                                        {% endif %}
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        {% if cliente.tipo_cliente %}
+                                                                                            {{ cliente.tipo_cliente.tipo_cliente }}
+                                                                                        {% else %}
+                                                                                            Sin Tipo
+                                                                                        {% endif %}
+                                                                                    </td>
+
+                                                                                    <td class="d-none d-md-table-cell">
+                                                                                        {% if cliente.sector_industrial %}
+                                                                                            {{ cliente.sector_industrial.sector_industrial }}
+                                                                                        {% else %}
+                                                                                            Sin Sector
+                                                                                        {% endif %}
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <a href="{% url 'editar_cliente' cliente.id %}" class="btn btn-sm btn-warning">Editar</a>
+                                                                                    </td>
+                                                                                </tr>
+                                                                                {% empty %}
+                                                                                <tr>
+                                                                                    <td colspan="10" class="text-center text-muted">No hay clientes registrados</td>
+                                                                                </tr>
+                                                                                {% endfor %}
+                                                                            </tbody>
                                                                 </table>
                                                         </div>
                                                     </div>
