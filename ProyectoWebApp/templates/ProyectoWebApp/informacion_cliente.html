@@ -101,15 +101,12 @@
                                                                 </div>
 
                                                             <!-- Ciudad -->
-                                                            <div class="col-12 col-sm-6 col-md-4">
-                                                                <label for="ciudad" class="form-label fw-semibold">Ciudad*</label>
-                                                                <select required id="ciudad" name="ciudad" class="form-select custom-input">
-                                                                    <option value="">-- Seleccione Ciudad --</option>
-                                                                    {% for ciu in ciudades %}
-                                                                        <option value="{{ ciu.id }}">{{ ciu.ciudad }}</option>
-                                                                    {% endfor %}
-                                                                </select>
-                                                            </div>
+                                                                <div class="col-12 col-sm-6 col-md-4">
+                                                                    <label for="ciudad" class="form-label fw-semibold">Ciudad*</label>
+                                                                    <input required type="text" id="ciudad" name="ciudad" 
+                                                                        class="form-control custom-input" placeholder="Ciudad" autocomplete="off">
+                                                                </div>
+
 
                                                             <!-- Dirección -->
                                                             <div class="col-12 col-sm-6 col-md-4">
