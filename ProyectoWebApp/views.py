@@ -104,17 +104,19 @@ def create_informacion_cliente(request):
         tipo_cliente_obj = TipoCliente.objects.get(id=tipo_cliente) if tipo_cliente else None
         sector_obj = SectorIndustrial.objects.get(id=sector_industrial) if sector_industrial else None
 
+        # Crear y guardar cliente
+        # Nota: se usan los nombres de campos correctos según tu modelo Clientes
         cliente = Clientes(
-            nombre_comercial=nombre_comercial,
-            razon_social=razon_social,
+            nombre=nombre_comercial,  # En el modelo se llama 'nombre', usamos el valor de 'nombre_comercial' del formulario
             ruc=ruc,
             provincia=provincia_obj,
-            ciudad=ciudad_obj,
+            ciudad=ciudad,            # 'ciudad' es CharField, pasamos directamente el texto del formulario
             direccion=direccion,
             zona=zona_obj,
             tipo_cliente=tipo_cliente_obj,
             sector_industrial=sector_obj,
             logo=logo
+
         )
         cliente.save()
 

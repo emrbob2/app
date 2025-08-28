@@ -90,16 +90,19 @@
                                                         <div class="row g-3">
                                                             <!-- Provincia -->
 
-                                                                <div class="col-12 col-sm-6 col-md-4">
-                                                                    <label for="provincia" class="form-label fw-semibold">Provincia*</label>
-                                                                    <select required id="provincia" name="provincia" class="form-select custom-input">
-                                                                        <option value="">-- Seleccione una Provincia --</option>
-                                                                            {% for provincia in provincias %}
-                                                                                <option value="{{ provincia.id }}">{{ provincia.nombre }}</option>
-                                                                            {% endfor %}
+                                                            <div class="col-12 col-sm-6 col-md-4">
+                                                                <label for="provincia" class="form-label fw-semibold">Provincia*</label>
+                                                                <select required id="provincia" name="provincia" class="form-select custom-input">
+                                                                    <!-- Opción por defecto, visible pero no seleccionable -->
+                                                                    <option value="" disabled selected>-- Seleccione una Provincia --</option>
 
-                                                                    </select>
-                                                                </div>
+                                                                    <!-- Aquí se itera sobre la lista de provincias -->
+                                                                    {% for provincia in provincias %}
+                                                                        <option value="{{ provincia.id }}">{{ provincia.nombre }}</option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            </div>
+
 
                                                             <!-- Ciudad -->
                                                             <div class="col-12 col-sm-6 col-md-4">
@@ -133,7 +136,7 @@
                                                             <div class="col-12 col-sm-6 col-md-4">
                                                                 <label for="zona_industrial" class="form-label fw-semibold">Seleccione Zona Industrial*</label>
                                                                 <select required id="zona_industrial" name="zona_industrial" class="form-select custom-input">
-                                                                    <option value="">-- Seleccione Zona --</option>
+                                                                    <option value="" disabled selected>-- Seleccione Zona --</option>
                                                                     {% for zona in zonas %}
                                                                         <option value="{{ zona.id }}">{{ zona.nombre }}</option>
                                                                     {% endfor %}
@@ -155,7 +158,7 @@
                                                         <div class="col-12 col-sm-6 col-md-4">
                                                             <label for="sector_industrial" class="form-label fw-semibold">Sector Industrial*</label>
                                                             <select required id="sector_industrial" name="sector_industrial" class="form-select custom-input">
-                                                                <option value="">-- Seleccione el Sector --</option>
+                                                                <option value="" disabled selected>-- Seleccione el Sector --</option>
                                                                 {% for s in sector_industrial %}
                                                                     <option value="{{ s.id }}">{{ s.nombre }}</option>
                                                                 {% endfor %}
