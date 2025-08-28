@@ -183,3 +183,4 @@ def planificacion(request):
 def lista_cliente(request):
     clientes = Clientes.objects.all()  # Trae todos los clientes
     return render(request, "ProyectoWebApp/lista_cliente.html", {"clientes": clientes})
+

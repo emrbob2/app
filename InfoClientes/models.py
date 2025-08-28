@@ -86,18 +86,34 @@ class Clientes(BaseModel):
     def __str__(self):
         return self.nombre
 
+
+    #Tipo de Equipos
+    
+class TipoEquipo(BaseModel):
+    nombre = models.CharField(max_length=100)
+    imagen = models.ImageField(upload_to='tipos_equipo/', blank=True, null=True)
+
+    class Meta:
+        verbose_name = "Tipo de Equipo"
+        verbose_name_plural = "Tipos de Equipo"
+
+    def __str__(self):
+        return self.nombre
+
+
 # Equipos asociados a clientes
-class Equipo(models.Model):
+class Equipo(BaseModel):
     nombre = models.CharField(max_length=150)
     cliente = models.ForeignKey(Clientes, on_delete=models.CASCADE)
-    tipo = models.CharField(max_length=100, null=True, blank=True)
+    tipo = models.ForeignKey(TipoEquipo, on_delete=models.SET_NULL, null=True, blank=True)
     imagen = models.ImageField(upload_to="equipos/", null=True, blank=True)
 
     def __str__(self):
         return self.nombre
 
+
 # Análisis de agua por cliente
-class AnalisisAgua(models.Model):
+class AnalisisAgua(BaseModel):
     cliente = models.ForeignKey(Clientes, on_delete=models.CASCADE)
     fecha = models.DateField(auto_now_add=True)
     variable = models.CharField(max_length=100, null=True, blank=True)
