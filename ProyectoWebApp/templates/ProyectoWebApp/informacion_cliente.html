@@ -94,18 +94,19 @@
                                                                     <label for="provincia" class="form-label fw-semibold">Provincia*</label>
                                                                     <select required id="provincia" name="provincia" class="form-select custom-input">
                                                                         <option value="">-- Seleccione una Provincia --</option>
-                                                                        {% for provincia in provincias %}
-                                                                            <option value="{{ provincia.id }}">{{ provincia.provincia }}</option>
-                                                                        {% endfor %}
+                                                                            {% for provincia in provincias %}
+                                                                                <option value="{{ provincia.id }}">{{ provincia.nombre }}</option>
+                                                                            {% endfor %}
+
                                                                     </select>
                                                                 </div>
 
                                                             <!-- Ciudad -->
-                                                                <div class="col-12 col-sm-6 col-md-4">
-                                                                    <label for="ciudad" class="form-label fw-semibold">Ciudad*</label>
-                                                                    <input required type="text" id="ciudad" name="ciudad" 
-                                                                        class="form-control custom-input" placeholder="Ciudad" autocomplete="off">
-                                                                </div>
+                                                            <div class="col-12 col-sm-6 col-md-4">
+                                                                <label for="ciudad" class="form-label fw-semibold">Ciudad*</label>
+                                                                <input required type="text" id="ciudad" name="ciudad" 
+                                                                    class="form-control custom-input" placeholder="Ciudad" autocomplete="off">
+                                                            </div>
 
 
                                                             <!-- Dirección -->
@@ -145,7 +146,7 @@
                                                                     <select required id="tipo_cliente" name="tipo_cliente" class="form-select custom-input">
                                                                         <option value="">-- Seleccione Tipo Cliente --</option>
                                                                             {% for tipo in tipos_cliente %}
-                                                                                <option value="{{ tipo.id }}">{{ tipo.tipo_cliente }}</option>
+                                                                                <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
                                                                             {% endfor %}
                                                                     </select>
                                                                 </div>
@@ -156,7 +157,7 @@
                                                             <select required id="sector_industrial" name="sector_industrial" class="form-select custom-input">
                                                                 <option value="">-- Seleccione el Sector --</option>
                                                                 {% for s in sector_industrial %}
-                                                                    <option value="{{ s.id }}">{{ s.sector_industrial }}</option>
+                                                                    <option value="{{ s.id }}">{{ s.nombre }}</option>
                                                                 {% endfor %}
                                                             </select>
                                                         </div>
