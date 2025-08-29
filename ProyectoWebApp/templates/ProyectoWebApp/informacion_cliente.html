@@ -239,10 +239,10 @@
                                                 <!-- Columna de campos -->
                                                 <div class="col-12 col-md-6">
                                                     <div class="mb-3">
-                                                        <label for="tipo_equipo_1" class="form-label fw-semibold">Tipo Equipo*</label>
-                                                        <select id="tipo_equipo_1" name="tipo_equipo[]" class="form-select" required>
-                                                            <option value="" disabled selected>-- Seleccione un tipo --</option>
-                                                            {% for tipo in tipos_equipo %}
+                                                        <label for="tipo_cliente" class="form-label fw-semibold">Tipo Cliente*</label>
+                                                        <select required id="tipo_cliente" name="tipo_cliente" class="form-select custom-input">
+                                                            <option value="" disabled selected>-- Seleccione Tipo Cliente --</option>
+                                                            {% for tipo in tipos_cliente %}
                                                                 <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
                                                             {% endfor %}
                                                         </select>
