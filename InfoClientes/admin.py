@@ -46,7 +46,7 @@ class ClientesAdmin(AuditAdminMixin,admin.ModelAdmin):
     'nombre', 'tipo_cliente', 'provincia', 'ciudad', 'zona', 'sector_industrial',
     'logo_preview', 'creado_por', 'modificado_por', 'fecha_creacion', 'fecha_actualizacion'
     )
-    
+
     list_filter = ('tipo_cliente', 'provincia', 'ciudad', 'zona', 'sector_industrial')
     search_fields = ('nombre', 'ciudad', 'ruc')
 
@@ -61,6 +61,14 @@ class ClientesAdmin(AuditAdminMixin,admin.ModelAdmin):
             return format_html('<img src="{}" style="height:40px;"/>', obj.logo.url)
         return "Sin logo"
     logo_preview.short_description = "Logo"
+
+# ------------------------
+# Inline de AnalisisAgua
+# ------------------------
+class AnalisisAguaInline(admin.TabularInline):
+    model = AnalisisAgua
+    extra = 1
+
 
 # ------------------------
 # Tipos de Equipo
@@ -97,15 +105,38 @@ class EquipoAdmin(AuditAdminMixin,admin.ModelAdmin):
 # Análisis de Agua
 # ------------------------
 @admin.register(AnalisisAgua)
-class AnalisisAguaAdmin(AuditAdminMixin,admin.ModelAdmin):
+class AnalisisAguaAdmin(AuditAdminMixin, admin.ModelAdmin):
     list_display = (
         'cliente',
-        'variable',
-        'min_val',
-        'max_val',
         'fecha',
+        'alcalinidad_p',
+        'alcalinidad_m',
+        'alcalinidad_carbonatos',
+        'alcalinidad_bicarbonatos',
+        'alcalinidad_hidroxidos',
+        'dureza_total',
+        'hierro',
+        'oxigeno_disuelto',
+        'sulfito',
+        'fosfato',
+        'posca_residual',
+        'solidos_suspendidos',
+        'solidos_totales',
+        'conductividad',
+        'cloruros',
+        'ph',
+        'ciclos_concentracion',
+        'purga',
+        'silice',
+        'indice_langellier',
+        'nitritos',
+        'turbidez',
+        'transporte_dureza',
+        'transporte_silice',
         'fecha_creacion',
         'fecha_actualizacion'
     )
-    list_filter = ('cliente', 'variable')
-    search_fields = ('variable',)
+
+    list_filter = ('cliente',)  # Puedes agregar más campos si quieres filtrar
+    search_fields = ('cliente__nombre',)
+

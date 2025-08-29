@@ -4,9 +4,6 @@ from django.utils.text import slugify
 from django.contrib.auth.models import User
 
 
-
-
-
 # Modelo abstracto para auditoría
 class BaseModel(models.Model):
     fecha_creacion = models.DateTimeField(default=timezone.now, editable=False)
@@ -17,7 +14,7 @@ class BaseModel(models.Model):
     modificado_por = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True, related_name="%(class)s_modificado"
     )
-    
+
     class Meta:
         abstract = True
 
@@ -88,6 +85,7 @@ class Clientes(BaseModel):
     logo = models.ImageField(upload_to="logos/", null=True, blank=True)
     ruc = models.CharField(max_length=20, null=True, blank=True)
     direccion = models.CharField(max_length=200, null=True, blank=True)
+    
 
     class Meta:
         verbose_name = "Cliente"
@@ -133,15 +131,34 @@ class Equipo(BaseModel):
         super().save(*args, **kwargs)
 
 
-
-
-# Análisis de agua por cliente
 class AnalisisAgua(BaseModel):
     cliente = models.ForeignKey(Clientes, on_delete=models.CASCADE)
     fecha = models.DateField(auto_now_add=True)
-    variable = models.CharField(max_length=100, null=True, blank=True)
-    min_val = models.FloatField(null=True, blank=True)
-    max_val = models.FloatField(null=True, blank=True)
+
+    alcalinidad_p = models.FloatField(verbose_name="Alcalinidad P, FENOFTALEINA (ppm de CaCO3)", null=True, blank=True)
+    alcalinidad_m = models.FloatField(verbose_name="Alcalinidad M, TOTAL (ppm de CaCO3)", null=True, blank=True)
+    alcalinidad_carbonatos = models.FloatField(verbose_name="Alcalinidad por CARBONATOS (ppm de CaCO3)", null=True, blank=True)
+    alcalinidad_bicarbonatos = models.FloatField(verbose_name="Alcalinidad por BICARBONATOS (ppm de CaCO3)", null=True, blank=True)
+    alcalinidad_hidroxidos = models.FloatField(verbose_name="Alcalinidad por HIDROXIDOS (ppm de CaCO3)", null=True, blank=True)
+    dureza_total = models.FloatField(verbose_name="DUREZA TOTAL (ppm CaC03)", null=True, blank=True)
+    hierro = models.FloatField(verbose_name="HIERRO (ppm Fe)", null=True, blank=True)
+    oxigeno_disuelto = models.FloatField(verbose_name="OXIGENO DISUELTO (ppm CO2)", null=True, blank=True)
+    sulfito = models.FloatField(verbose_name="SULFITO (ppm)", null=True, blank=True)
+    fosfato = models.FloatField(verbose_name="FOSFATO (ppm)", null=True, blank=True)
+    posca_residual = models.FloatField(verbose_name="POSCA RESIDUAL (ppm)", null=True, blank=True)
+    solidos_suspendidos = models.FloatField(verbose_name="SÓLIDOS SUSPENDIDOS (ppm)", null=True, blank=True)
+    solidos_totales = models.FloatField(verbose_name="SÓLIDOS TOTALES (ppm)", null=True, blank=True)
+    conductividad = models.FloatField(verbose_name="CONDUCTIVIDAD (µS/cm)", null=True, blank=True)
+    cloruros = models.FloatField(verbose_name="CLORUROS (ppm)", null=True, blank=True)
+    ph = models.FloatField(verbose_name="pH", null=True, blank=True)
+    ciclos_concentracion = models.FloatField(verbose_name="CICLOS DE CONCENTRACIÓN", null=True, blank=True)
+    purga = models.FloatField(verbose_name="PURGA (L)", null=True, blank=True)
+    silice = models.FloatField(verbose_name="SÍLICE (ppm)", null=True, blank=True)
+    indice_langellier = models.FloatField(verbose_name="ÍNDICE LANGELLIER", null=True, blank=True)
+    nitritos = models.FloatField(verbose_name="NITRITOS (ppm)", null=True, blank=True)
+    turbidez = models.FloatField(verbose_name="TURBIDEZ (NTU)", null=True, blank=True)
+    transporte_dureza = models.FloatField(verbose_name="TRANSPORTE DUREZA", null=True, blank=True)
+    transporte_silice = models.FloatField(verbose_name="TRANSPORTE SÍLICE", null=True, blank=True)
 
     class Meta:
         verbose_name = "Análisis de agua"

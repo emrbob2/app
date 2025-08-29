@@ -184,3 +184,17 @@ def lista_cliente(request):
     clientes = Clientes.objects.all()  # Trae todos los clientes
     return render(request, "ProyectoWebApp/lista_cliente.html", {"clientes": clientes})
 
+def obtener_analisis_variable(equipo_id, variable):
+    """
+    Retorna un diccionario con los valores 'min' y 'max' de la variable de análisis
+    para un equipo específico. Si no existe, devuelve None.
+    """
+    analisis = AnalisisAgua.objects.filter(
+        equipo__id=equipo_id,
+        variable=variable
+    ).first()
+
+    if analisis:
+        return {"min": analisis.min_val, "max": analisis.max_val}
+    else:
+        return {"min": None, "max": None}
