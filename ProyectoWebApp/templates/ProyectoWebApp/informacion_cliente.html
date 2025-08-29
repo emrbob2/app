@@ -145,15 +145,14 @@
 
                                                             <!-- Tipo de Cliente -->
                                                                 <div class="col-12 col-sm-6 col-md-4">
-                                                                    <label for="tipo_cliente" class="form-label fw-semibold">Tipo de Cliente*</label>
+                                                                    <label for="tipo_cliente" class="form-label">Tipo Cliente</label>
                                                                     <select required id="tipo_cliente" name="tipo_cliente" class="form-select custom-input">
-                                                                        <option value="">-- Seleccione Tipo Cliente --</option>
-                                                                            {% for tipo in tipos_cliente %}
-                                                                                <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
-                                                                            {% endfor %}
+                                                                        <option value="" disabled selected>-- Seleccione Tipo Cliente --</option>
+                                                                        {% for tipo in tipos_cliente %}
+                                                                            <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
+                                                                        {% endfor %}
                                                                     </select>
                                                                 </div>
-
                                                             <!-- Sector Industrial -->
                                                         <div class="col-12 col-sm-6 col-md-4">
                                                             <label for="sector_industrial" class="form-label fw-semibold">Sector Industrial*</label>

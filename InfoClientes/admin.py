@@ -26,23 +26,35 @@ class SectorIndustrialAdmin(admin.ModelAdmin):
     list_display = ('nombre',)
 
 # ------------------------
+# Mix-in para auditoría automática
+# ------------------------
+class AuditAdminMixin:
+    readonly_fields = ('creado_por', 'modificado_por')
+
+    def save_model(self, request, obj, form, change):
+        if not obj.creado_por:
+            obj.creado_por = request.user
+        obj.modificado_por = request.user
+        super().save_model(request, obj, form, change)
+
+# ------------------------
 # Clientes
 # ------------------------
 @admin.register(Clientes)
-class ClientesAdmin(admin.ModelAdmin):
+class ClientesAdmin(AuditAdminMixin,admin.ModelAdmin):
     list_display = (
-        'nombre',
-        'tipo_cliente',
-        'provincia',
-        'ciudad',
-        'zona',
-        'sector_industrial',
-        'logo_preview',  # <-- aquí agregamos la columna de logo
-        'fecha_creacion',
-        'fecha_actualizacion'
+    'nombre', 'tipo_cliente', 'provincia', 'ciudad', 'zona', 'sector_industrial',
+    'logo_preview', 'creado_por', 'modificado_por', 'fecha_creacion', 'fecha_actualizacion'
     )
+    
     list_filter = ('tipo_cliente', 'provincia', 'ciudad', 'zona', 'sector_industrial')
     search_fields = ('nombre', 'ciudad', 'ruc')
+
+    def save_model(self, request, obj, form, change):
+        if not obj.creado_por:
+            obj.creado_por = request.user
+        obj.modificado_por = request.user
+        super().save_model(request, obj, form, change)
 
     def logo_preview(self, obj):
         if obj.logo:
@@ -54,9 +66,10 @@ class ClientesAdmin(admin.ModelAdmin):
 # Tipos de Equipo
 # ------------------------
 @admin.register(TipoEquipo)
-class TipoEquipoAdmin(admin.ModelAdmin):
-    list_display = ('nombre', 'imagen_preview', 'fecha_creacion', 'fecha_actualizacion')
+class TipoEquipoAdmin(AuditAdminMixin,admin.ModelAdmin):
+    list_display = ('nombre', 'slug', 'imagen_preview', 'fecha_creacion', 'fecha_actualizacion')
     search_fields = ('nombre',)
+    readonly_fields = ('slug',)  # <-- hacemos readonly para que no se edite manualmente
 
     def imagen_preview(self, obj):
         if obj.imagen:
@@ -64,27 +77,18 @@ class TipoEquipoAdmin(admin.ModelAdmin):
         return "-"
     imagen_preview.short_description = "Imagen"
 
+
 # ------------------------
 # Equipos
 # ------------------------
 @admin.register(Equipo)
-class EquipoAdmin(admin.ModelAdmin):
-    list_display = (
-        'nombre',
-        'cliente',
-        'tipo',
-        'imagen_preview', 
-        'fecha_creacion',
-        'fecha_actualizacion'
-    )
+class EquipoAdmin(AuditAdminMixin,admin.ModelAdmin):
+    list_display = ('nombre', 'slug', 'cliente', 'tipo', 'imagen_preview', 'fecha_creacion', 'fecha_actualizacion')
     list_filter = ('cliente',)
-    search_fields = ('nombre', 'tipo__nombre')
+    search_fields = ('nombre', 'tipo__nombre', 'cliente__nombre')
+    readonly_fields = ('slug',)  # <-- hacemos readonly para que se genere automáticamente
 
     def imagen_preview(self, obj):
-        """
-        Muestra la imagen asociada al TipoEquipo.
-        Si no hay imagen, muestra 'Sin imagen'.
-        """
         if obj.tipo and obj.tipo.imagen:
             return format_html('<img src="{}" style="height:40px;"/>', obj.tipo.imagen.url)
         return "Sin imagen"
@@ -93,7 +97,7 @@ class EquipoAdmin(admin.ModelAdmin):
 # Análisis de Agua
 # ------------------------
 @admin.register(AnalisisAgua)
-class AnalisisAguaAdmin(admin.ModelAdmin):
+class AnalisisAguaAdmin(AuditAdminMixin,admin.ModelAdmin):
     list_display = (
         'cliente',
         'variable',

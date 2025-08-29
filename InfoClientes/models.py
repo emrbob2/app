@@ -1,5 +1,9 @@
 from django.db import models
 from django.utils import timezone
+from django.utils.text import slugify
+from django.contrib.auth.models import User
+
+
 
 
 
@@ -7,7 +11,13 @@ from django.utils import timezone
 class BaseModel(models.Model):
     fecha_creacion = models.DateTimeField(default=timezone.now, editable=False)
     fecha_actualizacion = models.DateTimeField(auto_now=True)
-
+    creado_por = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="%(class)s_creado"
+    )
+    modificado_por = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="%(class)s_modificado"
+    )
+    
     class Meta:
         abstract = True
 
@@ -92,6 +102,7 @@ class Clientes(BaseModel):
 class TipoEquipo(BaseModel):
     nombre = models.CharField(max_length=100)
     imagen = models.ImageField(upload_to='tipos_equipo/', blank=True, null=True)
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
 
     class Meta:
         verbose_name = "Tipo de Equipo"
@@ -100,6 +111,10 @@ class TipoEquipo(BaseModel):
     def __str__(self):
         return self.nombre
 
+    def save(self, *args, **kwargs):
+        self.slug = slugify(self.nombre)
+        super().save(*args, **kwargs)
+
 
 # Equipos asociados a clientes
 class Equipo(BaseModel):
@@ -107,9 +122,17 @@ class Equipo(BaseModel):
     cliente = models.ForeignKey(Clientes, on_delete=models.CASCADE)
     tipo = models.ForeignKey(TipoEquipo, on_delete=models.SET_NULL, null=True, blank=True)
     imagen = models.ImageField(upload_to="equipos/", null=True, blank=True)
+    slug = models.SlugField(max_length=150, blank=True)
 
     def __str__(self):
-        return self.nombre
+        return f"{self.nombre} ({self.cliente.nombre})"
+
+    def save(self, *args, **kwargs):
+        # El slug se combina con el cliente para evitar conflictos de nombres iguales en distintos clientes
+        self.slug = slugify(f"{self.cliente.nombre}-{self.nombre}")
+        super().save(*args, **kwargs)
+
+
 
 
 # Análisis de agua por cliente
