@@ -238,14 +238,23 @@
 
                                                 <!-- Columna de campos -->
                                                 <div class="col-12 col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="tipo_equipo_1" class="form-label fw-semibold">Tipo Equipo*</label>
+                                                        <select id="tipo_equipo_1" name="tipo_equipo[]" class="form-select" required>
+                                                            <option value="" disabled selected>-- Seleccione un tipo --</option>
+                                                            {% for tipo in tipos_equipo %}
+                                                                <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
                                                         <div class="mb-3">
-                                                            <label for="equipo_1" class="form-label fw-semibold">Nombre Equipo*</label>
-                                                            <input type="text" id="equipo_1" name="equipo[]" class="form-control" placeholder="Ej: Teléfono">
-                                                        </div>
-                                               
-                                                        <div class="mb-3">
-                                                            <label for="tipo_equipo_1" class="form-label fw-semibold">Tipo Equipo*</label>
-                                                            <input type="text" id="tipo_equipo_1" name="tipo_equipo[]" class="form-control" placeholder="Ej: Inalámbrico">
+                                                            <label for="equipo_1" class="form-label fw-semibold">Equipo*</label>
+                                                            <select id="equipo_1" name="equipo[]" class="form-select" required>
+                                                                <option value="" disabled selected>-- Seleccione un equipo --</option>
+                                                                {% for equipo in equipos %}
+                                                                    <option value="{{ equipo.id }}">{{ equipo.nombre }}</option>
+                                                                {% endfor %}
+                                                            </select>
                                                         </div>
                                                     </div>
                                                 </div>
