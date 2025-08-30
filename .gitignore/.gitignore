@@ -39,7 +39,7 @@ uploads/
 
 # Static (generadas automáticamente)
 staticfiles/
-static/
+/static/
 
 # Unit test / coverage reports
 htmlcov/

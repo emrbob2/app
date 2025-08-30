@@ -237,27 +237,31 @@
                                                 </div>
 
                                                 <!-- Columna de campos -->
-                                                <div class="col-12 col-md-6">
-                                                    <div class="mb-3">
-                                                        <label for="tipo_cliente" class="form-label fw-semibold">Tipo Cliente*</label>
-                                                        <select required id="tipo_cliente" name="tipo_cliente" class="form-select custom-input">
-                                                            <option value="" disabled selected>-- Seleccione Tipo Cliente --</option>
-                                                            {% for tipo in tipos_cliente %}
-                                                                <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
-                                                            {% endfor %}
-                                                        </select>
-                                                    </div>
-                                                        <div class="mb-3">
-                                                            <label for="equipo_1" class="form-label fw-semibold">Equipo*</label>
-                                                            <select id="equipo_1" name="equipo[]" class="form-select" required>
-                                                                <option value="" disabled selected>-- Seleccione un equipo --</option>
-                                                                {% for equipo in equipos %}
-                                                                    <option value="{{ equipo.id }}">{{ equipo.nombre }}</option>
-                                                                {% endfor %}
-                                                            </select>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                        <!-- Columna de campos -->
+                                        <div class="col-12 col-md-6">
+                                            <!-- Tipo de Equipo -->
+                                            <div class="mb-3">
+                                                <label for="tipo_equipo_1" class="form-label fw-semibold">Tipo de Equipo*</label>
+                                                <select required id="tipo_equipo_1" name="tipo_equipo[]" class="form-select custom-input">
+                                                    <option value="" disabled selected>-- Seleccione Tipo de Equipo --</option>
+                                                    {% for tipo in tipos_equipo %}
+                                                        <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+
+                                            <!-- Nombre del Equipo -->
+                                            <div class="mb-3">
+                                            <label for="equipo_1" class="form-label fw-semibold">Nombre del Equipo*</label>
+                                            <select required id="equipo_1" name="equipo[]" class="form-select custom-input">
+                                                <option value="" disabled selected>-- Seleccione Equipo --</option>
+                                                {% for e in equipos %}
+                                                <option value="{{ e.nombre }}">{{ e.nombre }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            </div>
+                                        </div>
+
 
                                             <!-- Análisis de Agua -->
                                             <div class="card-header text-white text-center bg-secondary mt-3">Análisis de Agua</div>

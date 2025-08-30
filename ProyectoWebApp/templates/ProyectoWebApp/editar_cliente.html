@@ -231,8 +231,18 @@
                                             {% for analisis in equipo.analisis.all %}
                                             <tr>
                                                 <td>{{ analisis.variable }}</td>
-                                                <td><input type="text" name="min_{{ analisis.id }}" value="{{ analisis.min_val }}" class="form-control"></td>
-                                                <td><input type="text" name="max_{{ analisis.id }}" value="{{ analisis.max_val }}" class="form-control"></td>
+                                                    <td>
+                                                    <input type="text" 
+                                                            name="min_{{ analisis.variable }}_{{ forloop.parentloop.counter }}" 
+                                                            value="{{ analisis.min_val }}" 
+                                                            class="form-control">
+                                                    </td>
+                                                    <td>
+                                                    <input type="text" 
+                                                            name="max_{{ analisis.variable }}_{{ forloop.parentloop.counter }}" 
+                                                            value="{{ analisis.max_val }}" 
+                                                            class="form-control">
+                                                    </td>
                                             </tr>
                                             {% endfor %}
 

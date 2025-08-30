@@ -1,22 +1,3 @@
-let contadorEquipo = 1;
-
-function activarPreview(inputFile, previewImg) {
-    inputFile.addEventListener('change', function() {
-        const file = this.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = e => previewImg.src = e.target.result;
-            reader.readAsDataURL(file);
-        }
-    });
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-    const inputFile1 = document.getElementById("imagen_equipo_1");
-    const previewImg1 = document.getElementById("preview_equipo_1");
-    if (inputFile1 && previewImg1) activarPreview(inputFile1, previewImg1);
-});
-
 document.getElementById('agregar-equipo').addEventListener('click', function() {
     contadorEquipo++;
     const container = document.getElementById('equipos-container');
@@ -26,14 +7,17 @@ document.getElementById('agregar-equipo').addEventListener('click', function() {
     // Limpiar inputs de texto
     nuevoEquipo.querySelectorAll('input[type="text"]').forEach(input => input.value = "");
 
-    // Limpiar selects
-    nuevoEquipo.querySelectorAll('select').forEach(sel => sel.selectedIndex = 0);
+    // Resetear selects y copiar opciones del primer equipo
+    const selectsOriginales = primerEquipo.querySelectorAll('select');
+    const selectsNuevos = nuevoEquipo.querySelectorAll('select');
+    selectsNuevos.forEach((sel, i) => {
+        sel.innerHTML = selectsOriginales[i].innerHTML; // copiar todas las opciones
+        sel.selectedIndex = 0; // marcar opción por defecto
+    });
 
     // Actualizar inputs de análisis de agua (min_ y max_)
     nuevoEquipo.querySelectorAll('input[name^="min_"], input[name^="max_"]').forEach(input => {
-        const nameOriginal = input.name;
-        // Cambiar solo el número al final
-        input.name = nameOriginal.replace(/\d+$/, contadorEquipo);
+        input.name = input.name.replace(/\d+$/, contadorEquipo);
         input.value = "";
     });
 

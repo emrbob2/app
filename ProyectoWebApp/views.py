@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect
-from InfoClientes.models import Clientes, Provincia, Ciudad, Zona, TipoCliente, Equipo, AnalisisAgua, SectorIndustrial
+from InfoClientes.models import Clientes, Provincia, Ciudad, Zona, TipoCliente, Equipo, AnalisisAgua, SectorIndustrial, TipoEquipo
 from itertools import zip_longest
+from django.shortcuts import get_object_or_404
+
 
 # Create your views here.
 """
@@ -29,18 +31,19 @@ def informacion_cliente(request):
     clientes = Clientes.objects.all().order_by('nombre')  # Lista de clientes
     equipos = Equipo.objects.all().order_by('nombre')     # Lista de equipos
     analisis = AnalisisAgua.objects.all().order_by('fecha')
+    tipos_equipo = TipoEquipo.objects.all().order_by('nombre')
 
     context = {
         'provincias': provincias,
         'ciudades': ciudades,
         'zonas': zonas,
         'tipos_cliente': tipos_cliente,
-        'sectores': sectores,  # ← Cambio aquí: nombre coincide con el template
+        'sectores': sectores,
         'clientes': clientes,
-        'equipos': equipos,
+        'tipos_equipo': tipos_equipo,
         'analisis': analisis,
+        'equipos': equipos,             # ← **añadir esto**
     }
-
     return render(request, 'ProyectoWebApp/informacion_cliente.html', context)
 
 
@@ -127,7 +130,7 @@ def create_informacion_cliente(request):
             equipo = Equipo(
                 cliente=cliente,
                 nombre=nombre_eq,
-                tipo=tipo_eq,
+                tipo_id=tipo_eq,       # ← usar *_id cuando recibes el id
                 imagen=imagen_eq
             )
             equipo.save()
@@ -198,3 +201,101 @@ def obtener_analisis_variable(equipo_id, variable):
         return {"min": analisis.min_val, "max": analisis.max_val}
     else:
         return {"min": None, "max": None}
+    
+
+# -------------------------------
+# EDITAR CLIENTE
+# -------------------------------
+def editar_cliente(request, cliente_id):
+    cliente = get_object_or_404(Clientes, id=cliente_id)
+
+    if request.method == "POST":
+        # -----------------------------
+        # DATOS DEL CLIENTE
+        # -----------------------------
+        cliente.nombre = request.POST.get("nombre_comercial", cliente.nombre)
+        cliente.ruc = request.POST.get("ruc", cliente.ruc)
+        cliente.ciudad = request.POST.get("ciudad", cliente.ciudad)
+        cliente.direccion = request.POST.get("direccion", cliente.direccion)
+        cliente.logo = request.FILES.get("logo_empresa", cliente.logo)
+
+        provincia = request.POST.get("provincia")
+        if provincia:
+            cliente.provincia = Provincia.objects.get(id=provincia)
+
+        zona = request.POST.get("zona_industrial")
+        if zona:
+            cliente.zona = Zona.objects.get(id=zona)
+
+        tipo_cliente = request.POST.get("tipo_cliente")
+        if tipo_cliente:
+            cliente.tipo_cliente = TipoCliente.objects.get(id=tipo_cliente)
+
+        sector = request.POST.get("sector_industrial")
+        if sector:
+            cliente.sector_industrial = SectorIndustrial.objects.get(id=sector)
+
+        cliente.save()
+
+        # -----------------------------
+        # REEMPLAZAR EQUIPOS + ANÁLISIS
+        # -----------------------------
+        cliente.equipo_set.all().delete()  # borramos equipos y sus análisis
+
+        equipos = request.POST.getlist("equipo[]")
+        tipos_equipo = request.POST.getlist("tipo_equipo[]")
+        imagenes_equipos = request.FILES.getlist("imagen_equipo[]")
+
+        from itertools import zip_longest
+        equipos_completos = list(zip_longest(equipos, tipos_equipo, imagenes_equipos, fillvalue=None))
+
+        variables_agua = [
+            "alcalinidad_p", "alcalinidad_m", "alcalinidad_carbonatos", "alcalinidad_bicarbonatos",
+            "alcalinidad_hidroxidos", "dureza_total", "hierro", "oxigeno_disuelto",
+            "sulfito", "fosfato", "posca_residual", "solidos_suspendidos",
+            "solidos_totales", "conductividad", "cloruros", "ph",
+            "ciclos_concentracion", "purga", "silice", "indice_langellier",
+            "nitritos", "turbidez", "transporte_dureza", "transporte_silice"
+        ]
+
+        # crear equipos
+        for idx, (nombre_eq, tipo_eq, imagen_eq) in enumerate(equipos_completos, 1):
+            if not nombre_eq:
+                continue
+
+            equipo = Equipo.objects.create(
+                cliente=cliente,
+                nombre=nombre_eq,
+                tipo_id=tipo_eq,
+                imagen=imagen_eq
+            )
+
+            # crear análisis asociados a ese equipo
+            for var in variables_agua:
+                min_val = request.POST.get(f"min_{var}_{idx}", "")
+                max_val = request.POST.get(f"max_{var}_{idx}", "")
+
+                if min_val or max_val:
+                    AnalisisAgua.objects.create(
+                        equipo=equipo,
+                        variable=var,
+                        min_val=min_val or None,
+                        max_val=max_val or None
+                    )
+
+        return redirect("/informacion_cliente/")
+
+    # -----------------------------
+    # GET → Renderizar formulario con datos actuales
+    # -----------------------------
+    context = {
+        "cliente": cliente,
+        "provincias": Provincia.objects.all(),
+        "zonas": Zona.objects.all(),
+        "tipos_cliente": TipoCliente.objects.all(),
+        "sectores": SectorIndustrial.objects.all(),
+        "equipos": cliente.equipo_set.all()
+    }
+    return render(request, "ProyectoWebApp/editar_cliente.html", context)
+
+
