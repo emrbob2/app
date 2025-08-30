@@ -130,7 +130,35 @@ class Equipo(BaseModel):
         self.slug = slugify(f"{self.cliente.nombre}-{self.nombre}")
         super().save(*args, **kwargs)
 
+# === NUEVO: catálogo de variables (coinciden con los name="min_..."/"max_..." del form) ===
+VARIABLES_AGUA_CHOICES = [
+    ("alcalinidad_p", "Alcalinidad P, FENOFTALEINA (ppm de CaCO3)"),
+    ("alcalinidad_m", "Alcalinidad M, TOTAL (ppm de CaCO3)"),
+    ("alcalinidad_carbonatos", "Alcalinidad por CARBONATOS (ppm de CaCO3)"),
+    ("alcalinidad_bicarbonatos", "Alcalinidad por BICARBONATOS (ppm de CaCO3)"),
+    ("alcalinidad_hidroxidos", "Alcalinidad por HIDROXIDOS (ppm de CaCO3)"),
+    ("dureza_total", "DUREZA TOTAL (ppm CaCO3)"),
+    ("hierro", "HIERRO (ppm Fe)"),
+    ("oxigeno_disuelto", "OXIGENO DISUELTO (ppm CO2)"),
+    ("sulfito", "SULFITO (ppm)"),
+    ("fosfato", "FOSFATO (ppm)"),
+    ("posca_residual", "POSCA RESIDUAL (ppm)"),
+    ("solidos_suspendidos", "SÓLIDOS SUSPENDIDOS (ppm)"),
+    ("solidos_totales", "SÓLIDOS TOTALES (ppm)"),
+    ("conductividad", "CONDUCTIVIDAD (µS/cm)"),
+    ("cloruros", "CLORUROS (ppm)"),
+    ("ph", "pH"),
+    ("ciclos_concentracion", "CICLOS DE CONCENTRACIÓN"),
+    ("purga", "PURGA (L)"),
+    ("silice", "SÍLICE (ppm)"),
+    ("indice_langellier", "ÍNDICE LANGELLIER"),
+    ("nitritos", "NITRITOS (ppm)"),
+    ("turbidez", "TURBIDEZ (NTU)"),
+    ("transporte_dureza", "TRANSPORTE DUREZA"),
+    ("transporte_silice", "TRANSPORTE SÍLICE"),
+]
 
+# --- Modelo "ancho" por cliente (debe existir porque lo importas en admin) ---
 class AnalisisAgua(BaseModel):
     cliente = models.ForeignKey(Clientes, on_delete=models.CASCADE)
     fecha = models.DateField(auto_now_add=True)
@@ -166,3 +194,20 @@ class AnalisisAgua(BaseModel):
 
     def __str__(self):
         return f"{self.cliente.nombre} - {self.fecha}"
+
+# --- Modelo nuevo normalizado por equipo+variable ---
+class AnalisisAguaDetalle(BaseModel):
+    equipo = models.ForeignKey("Equipo", on_delete=models.CASCADE, related_name="analisis")
+    variable = models.CharField(max_length=40, choices=VARIABLES_AGUA_CHOICES)
+    min_val = models.FloatField(null=True, blank=True)
+    max_val = models.FloatField(null=True, blank=True)
+    fecha = models.DateField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Análisis de agua (detalle)"
+        verbose_name_plural = "Análisis de agua (detalle)"
+        # unique_together = ("equipo", "variable", "fecha")
+
+    def __str__(self):
+        return f"{self.equipo} - {self.variable} ({self.fecha})"
+

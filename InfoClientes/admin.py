@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Provincia, Ciudad, Zona, TipoCliente, Clientes, Equipo, AnalisisAgua, SectorIndustrial, TipoEquipo
+from .models import Provincia, Ciudad, Zona, TipoCliente, Clientes, Equipo, AnalisisAgua, SectorIndustrial, TipoEquipo, AnalisisAguaDetalle
+
 
 # ------------------------
 # Modelos simples
@@ -41,12 +42,11 @@ class AuditAdminMixin:
 # Clientes
 # ------------------------
 @admin.register(Clientes)
-class ClientesAdmin(AuditAdminMixin,admin.ModelAdmin):
+class ClientesAdmin(AuditAdminMixin, admin.ModelAdmin):
     list_display = (
-    'nombre', 'tipo_cliente', 'provincia', 'ciudad', 'zona', 'sector_industrial',
-    'logo_preview', 'creado_por', 'modificado_por', 'fecha_creacion', 'fecha_actualizacion'
+        'nombre', 'tipo_cliente', 'provincia', 'ciudad', 'zona', 'sector_industrial',
+        'logo_preview', 'creado_por', 'modificado_por', 'fecha_creacion', 'fecha_actualizacion'
     )
-
     list_filter = ('tipo_cliente', 'provincia', 'ciudad', 'zona', 'sector_industrial')
     search_fields = ('nombre', 'ciudad', 'ruc')
 
@@ -63,21 +63,20 @@ class ClientesAdmin(AuditAdminMixin,admin.ModelAdmin):
     logo_preview.short_description = "Logo"
 
 # ------------------------
-# Inline de AnalisisAgua
+# Inline de AnalisisAgua (modelo ancho por cliente)
 # ------------------------
 class AnalisisAguaInline(admin.TabularInline):
     model = AnalisisAgua
     extra = 1
 
-
 # ------------------------
 # Tipos de Equipo
 # ------------------------
 @admin.register(TipoEquipo)
-class TipoEquipoAdmin(AuditAdminMixin,admin.ModelAdmin):
+class TipoEquipoAdmin(AuditAdminMixin, admin.ModelAdmin):
     list_display = ('nombre', 'slug', 'imagen_preview', 'fecha_creacion', 'fecha_actualizacion')
     search_fields = ('nombre',)
-    readonly_fields = ('slug',)  # <-- hacemos readonly para que no se edite manualmente
+    readonly_fields = ('slug',)
 
     def imagen_preview(self, obj):
         if obj.imagen:
@@ -85,16 +84,15 @@ class TipoEquipoAdmin(AuditAdminMixin,admin.ModelAdmin):
         return "-"
     imagen_preview.short_description = "Imagen"
 
-
 # ------------------------
 # Equipos
 # ------------------------
 @admin.register(Equipo)
-class EquipoAdmin(AuditAdminMixin,admin.ModelAdmin):
+class EquipoAdmin(AuditAdminMixin, admin.ModelAdmin):
     list_display = ('nombre', 'slug', 'cliente', 'tipo', 'imagen_preview', 'fecha_creacion', 'fecha_actualizacion')
     list_filter = ('cliente',)
     search_fields = ('nombre', 'tipo__nombre', 'cliente__nombre')
-    readonly_fields = ('slug',)  # <-- hacemos readonly para que se genere automáticamente
+    readonly_fields = ('slug',)
 
     def imagen_preview(self, obj):
         if obj.tipo and obj.tipo.imagen:
@@ -102,41 +100,27 @@ class EquipoAdmin(AuditAdminMixin,admin.ModelAdmin):
         return "Sin imagen"
 
 # ------------------------
-# Análisis de Agua
+# Análisis de Agua (modelo ancho por cliente)
 # ------------------------
 @admin.register(AnalisisAgua)
 class AnalisisAguaAdmin(AuditAdminMixin, admin.ModelAdmin):
     list_display = (
-        'cliente',
-        'fecha',
-        'alcalinidad_p',
-        'alcalinidad_m',
-        'alcalinidad_carbonatos',
-        'alcalinidad_bicarbonatos',
-        'alcalinidad_hidroxidos',
-        'dureza_total',
-        'hierro',
-        'oxigeno_disuelto',
-        'sulfito',
-        'fosfato',
-        'posca_residual',
-        'solidos_suspendidos',
-        'solidos_totales',
-        'conductividad',
-        'cloruros',
-        'ph',
-        'ciclos_concentracion',
-        'purga',
-        'silice',
-        'indice_langellier',
-        'nitritos',
-        'turbidez',
-        'transporte_dureza',
-        'transporte_silice',
-        'fecha_creacion',
-        'fecha_actualizacion'
+        'cliente', 'fecha',
+        'alcalinidad_p', 'alcalinidad_m', 'alcalinidad_carbonatos', 'alcalinidad_bicarbonatos',
+        'alcalinidad_hidroxidos', 'dureza_total', 'hierro', 'oxigeno_disuelto', 'sulfito',
+        'fosfato', 'posca_residual', 'solidos_suspendidos', 'solidos_totales', 'conductividad',
+        'cloruros', 'ph', 'ciclos_concentracion', 'purga', 'silice',
+        'indice_langellier', 'nitritos', 'turbidez', 'transporte_dureza', 'transporte_silice',
+        'fecha_creacion', 'fecha_actualizacion'
     )
-
-    list_filter = ('cliente',)  # Puedes agregar más campos si quieres filtrar
+    list_filter = ('cliente',)
     search_fields = ('cliente__nombre',)
 
+# ------------------------
+# Análisis de Agua (detalle por equipo + variable)
+# ------------------------
+@admin.register(AnalisisAguaDetalle)
+class AnalisisAguaDetalleAdmin(AuditAdminMixin, admin.ModelAdmin):
+    list_display = ("equipo", "variable", "min_val", "max_val", "fecha_creacion", "fecha_actualizacion")
+    list_filter = ("equipo", "variable")
+    search_fields = ("equipo__nombre",)
