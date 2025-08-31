@@ -7,7 +7,7 @@
   const tpl = document.getElementById("equipo-template");
   const TEMPLATE_HTML = tpl ? tpl.innerHTML : null;
 
-  // === 1) Constantes ===
+  // === 1) Claves (no cambian: el backend las usa) ===
   const VARIABLES = [
     "alcalinidad_p","alcalinidad_m","alcalinidad_carbonatos","alcalinidad_bicarbonatos",
     "alcalinidad_hidroxidos","dureza_total","hierro","oxigeno_disuelto",
@@ -16,6 +16,34 @@
     "ciclos_concentracion","purga","silice","indice_langellier",
     "nitritos","turbidez","transporte_dureza","transporte_silice"
   ];
+
+  // === 1b) Etiquetas visibles (como pediste) ===
+  const LABELS = {
+    alcalinidad_p: "Alcalinidad P, FENOFTALEINA (ppm de CaCO3)",
+    alcalinidad_m: "Alcalinidad M, TOTAL (ppm de CaCO3)",
+    alcalinidad_carbonatos: "Alcalinidad por CARBONATOS (ppm de CaCO3)",
+    alcalinidad_bicarbonatos: "Alcalinidad por BICARBONATOS (ppm de CaCO3)",
+    alcalinidad_hidroxidos: "Alcalinidad por HIDROXIDOS (ppm de CaCO3)",
+    dureza_total: "DUREZA TOTAL (ppm CaC03)",
+    hierro: "HIERRO (ppm Fe)",
+    oxigeno_disuelto: "OXIGENO DISUELTO (ppm CO2)",
+    sulfito: "SULFITO (ppm S03)",
+    fosfato: "FOSFATO (ppm PO4)",
+    posca_residual: "POSCA RESIDUAL (ppm)",
+    solidos_suspendidos: "SOLIDOS SUSPENDIDOS (ppm)",
+    solidos_totales: "SOLIDOS TOTALES DISUELTOS (ppm)",
+    conductividad: "CONDUCTIVIDAD (microomhs)",
+    cloruros: "CLORUROS (ppm Cl)",
+    ph: "pH",
+    ciclos_concentracion: "CICLOS DE CONCENTRACION",
+    purga: "% PURGA",
+    silice: "SILICE ppm S02",
+    indice_langellier: "INDICE DE LANGELLIER",
+    nitritos: "NITRITOS",
+    turbidez: "TURBIDEZ",
+    transporte_dureza: "% TRANSPORTE DE DUREZA",
+    transporte_silice: "% TRANSPORTE DE SILICE",
+  };
 
   // === 2) Helpers ===
   function getEquipoCount() {
@@ -81,11 +109,12 @@
       });
       return;
     }
-    // Crear filas desde VARIABLES
+    // Crear filas desde VARIABLES con las etiquetas nuevas
     VARIABLES.forEach(varName => {
+      const label = LABELS[varName] || varName.replace(/_/g, ' ').toUpperCase();
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td>${varName.replace(/_/g, ' ').toUpperCase()}</td>
+        <td>${label}</td>
         <td><input type="text" name="min_${varName}_${index}" class="form-control"></td>
         <td><input type="text" name="max_${varName}_${index}" class="form-control"></td>
       `;
