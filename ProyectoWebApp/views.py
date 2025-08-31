@@ -1,6 +1,9 @@
-from django.conf import settings  # opcional, por si quieres condicionar por DEBUG
 from itertools import zip_longest
 from django.shortcuts import render, redirect, get_object_or_404
+from django.db.models import Q
+from django.db.models.functions import Lower
+from django.core.paginator import Paginator
+
 
 # IMPORTA TUS MODELOS (incluye AnalisisAguaDetalle)
 from InfoClientes.models import (
@@ -192,12 +195,41 @@ def datos_historicos(request):
 def planificacion(request):
     return render(request, "ProyectoWebApp/planificacion.html")
 
+
 def lista_cliente(request):
-    clientes = (Clientes.objects
-                .select_related('provincia','zona','tipo_cliente','sector_industrial')
-                .all()
-                .order_by('nombre'))
-    return render(request, "ProyectoWebApp/lista_cliente.html", {"clientes": clientes})
+    q = request.GET.get('q', '').strip()
+
+    qs = (Clientes.objects
+          .select_related('provincia','zona','tipo_cliente','sector_industrial'))
+
+    if q:
+        qs = qs.filter(
+            Q(nombre__icontains=q) |
+            Q(ruc__icontains=q) |
+            Q(ciudad__icontains=q) |
+            Q(direccion__icontains=q) |
+            Q(provincia__nombre__icontains=q) |
+            Q(zona__nombre__icontains=q) |
+            Q(tipo_cliente__nombre__icontains=q) |
+            Q(sector_industrial__nombre__icontains=q)
+        )
+
+    # Orden alfabético (case-insensitive)
+    qs = qs.order_by(Lower('nombre'), 'id')
+
+    # Paginación (10 por página)
+    paginator = Paginator(qs, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)  # maneja errores solo
+
+    return render(request, "ProyectoWebApp/lista_cliente.html", {
+        "clientes": page_obj,   # iteras sobre page_obj en el template
+        "page_obj": page_obj,   # por si quieres usar sus props
+        "q": q,                 # para conservar el término de búsqueda
+    })
+
+
+
 
 
 def obtener_analisis_variable(equipo_id, variable):
