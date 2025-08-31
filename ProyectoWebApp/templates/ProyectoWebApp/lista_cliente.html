@@ -1,141 +1,105 @@
 {% extends "ProyectoWebApp/base.html" %}
-
-{%load static %}
+{% load static %}
 
 {% block content %}
-
-<!-- CSS personalizado -->
 <link href="{% static 'ProyectoWebApp/css/gestion-form.css' %}" rel="stylesheet">
 
-            <main>
-                <div class="container-fluid">
-                    <div class="row">
-                        <!-- Columna izquierda -->
-                        <div class="col-12 col-md-6 align-items-center ps-3 d-flex justify-content-end">
-                        </div>
-                        <!-- Columna derecha -->
-                        <div class="col-12 col-md-6 d-flex justify-content-end align-items-center p-3">
-                            <nav class="d-flex align-items-center">
-                                <a href="#" class="d-flex align-items-center me-3 text-decoration-none">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18">
-                                        <path d="M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm9 11a1 1 0 0 1-2 0v-2a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3v2a1 1 0 0 1-2 0v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2z"/>
-                                    </svg>
-                                    <span class="ms-2">Juan Pérez</span>
-                                </a>
-                                <a href="#" class="btn btn-sm btn-outline-danger">Cerrar sesión</a>
-                            </nav>
-                        </div>
+<main>
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12 col-md-6"></div>
+      <div class="col-12 col-md-6 d-flex justify-content-end align-items-center p-3">
+        <nav class="d-flex align-items-center">
+          <a href="#" class="d-flex align-items-center me-3 text-decoration-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18"><path d="M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm9 11a1 1 0 0 1-2 0v-2a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3v2a1 1 0 0 1-2 0v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2z"/></svg>
+            <span class="ms-2">Juan Pérez</span>
+          </a>
+          <a href="#" class="btn btn-sm btn-outline-danger">Cerrar sesión</a>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="row">
+      <div>
+        <fieldset class="active">
+          <div class="container-fluid">
+            <div class="row">
+              <div class="col-12">
+                <div class="card shadow-lg border-1 rounded-3 tarjeta">
+                  <div class="card-header text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <h2>Lista <b>Clientes</b></h2>
+                      <div class="text-center">
+                        <a href="{% url 'informacion_cliente' %}" class="btn btn-primary px-4">
+                          <img src="{% static 'ProyectoWebApp/vendor/icons/adduser.svg' %}" alt="Icono" width="16" height="16" class="me-2">
+                          Añadir Cliente
+                        </a>
+                      </div>
                     </div>
+                  </div>
+
+                  <div class="card-body">
+                    <div class="table-responsive">
+                      <table class="table table-striped table-hover align-middle">
+                        <thead class="table-primary">
+                          <tr>
+                            <th scope="col" class="d-none d-md-table-cell">Logo</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col" class="d-none d-sm-table-cell">RUC</th>
+                            <th scope="col" class="d-none d-md-table-cell">Provincia</th>
+                            <th scope="col">Ciudad</th>
+                            <th scope="col" class="d-none d-md-table-cell">Dirección</th>
+                            <th scope="col" class="d-none d-lg-table-cell">Zona Industrial</th>
+                            <th scope="col">Tipo de Cliente</th>
+                            <th scope="col" class="d-none d-lg-table-cell">Sector Industrial</th>
+                            <th scope="col">Acciones</th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+                          {% for cliente in clientes %}
+                          <tr>
+                            <td class="d-none d-md-table-cell">
+                              {% if cliente.logo %}
+                                <img src="{{ cliente.logo.url }}" alt="Logo {{ cliente.nombre }}" width="60" height="60" class="img-thumbnail">
+                              {% else %}
+                                <span class="text-muted">Sin Logo</span>
+                              {% endif %}
+                            </td>
+
+                            <td>{{ cliente.nombre|default:"—" }}</td>
+                            <td class="d-none d-sm-table-cell">{{ cliente.ruc|default:"—" }}</td>
+                            <td class="d-none d-md-table-cell">{% firstof cliente.provincia.nombre "Sin Provincia" %}</td>
+                            <td>{{ cliente.ciudad|default:"—" }}</td>
+                            <td class="d-none d-md-table-cell">{{ cliente.direccion|default:"—" }}</td>
+                            <td class="d-none d-lg-table-cell">{% firstof cliente.zona.nombre "Sin Zona" %}</td>
+                            <td>{% firstof cliente.tipo_cliente.nombre "Sin Tipo" %}</td>
+                            <td class="d-none d-lg-table-cell">{% firstof cliente.sector_industrial.nombre "Sin Sector" %}</td>
+
+                            <td>
+                              <a href="{% url 'editar_cliente' cliente.id %}" class="btn btn-sm btn-warning">Editar</a>
+                            </td>
+                          </tr>
+                          {% empty %}
+                          <tr>
+                            <td colspan="10" class="text-center text-muted">No hay clientes registrados</td>
+                          </tr>
+                          {% endfor %}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
                 </div>
-
-                <section>
-                    <div class="row">
-                        <div>
-                            <fieldset class="active">
-                                <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-12">
-                                                    <div class="card shadow-lg border-1 rounded-3 tarjeta">
-                                                        <div class="card-header text-white">
-                                                            <div class="d-flex justify-content-between align-items-center">
-                                                                <h2>Lista <b>Clientes</b></h2>
-                                                                <div class="text-center">
-                                                                    <a href="{% url 'informacion_cliente' %}" class="btn btn-primary px-4">
-                                                                        <img src="{% static 'ProyectoWebApp/vendor/icons/adduser.svg' %}" 
-                                                                            alt="Icono" width="16" height="16" class="me-2">
-                                                                        Añadir Cliente
-                                                                    </a>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="card-body">
-                                                    <!-- Hacer la tabla responsive -->
-                                                        <div class="table-responsive">
-                                                            <div class="table-responsive">
-                                                                <table class="table table-striped table-hover align-middle">
-                                                                    <thead class="table-primary">
-                                                                        <tr>
-                                                                            <th scope="col" class="d-none d-md-table-cell">Logo</th>
-                                                                            <th scope="col">Nombre Comercial</th>                                                                            <th scope="col">RUC</th>
-                                                                            <th scope="col" class="d-none d-md-table-cell">Provincia</th>
-                                                                            <th scope="col">Ciudad</th>
-                                                                            <th scope="col" class="d-none d-md-table-cell">Dirección</th>
-                                                                            <th scope="col" class="d-none d-md-table-cell">Zona Industrial</th>
-                                                                            <th scope="col">Tipo de Cliente</th>
-                                                                            <th scope="col" class="d-none d-md-table-cell">Sector Industrial</th>
-                                                                            <th scope="col">Acciones</th>                                                                                                                                       </tr>
-                                                                    </thead>
-                                                                            <tbody>
-                                                                                {% for cliente in clientes %}
-                                                                                <tr>
-                                                                                    <td class="d-none d-md-table-cell">
-                                                                                        {% if cliente.logo %}
-                                                                                            <img src="{{ cliente.logo.url }}" alt="Logo {{ cliente.nombre_comercial }}" width="60" height="60" class="img-thumbnail">
-                                                                                        {% else %}
-                                                                                            <span class="text-muted">Sin Logo</span>
-                                                                                        {% endif %}
-                                                                                    </td>
-
-                                                                                    <td>{{ cliente.nombre_comercial }}</td>
-                                                                                    <td>{{ cliente.ruc }}</td>
-
-                                                                                    <td class="d-none d-md-table-cell">
-                                                                                        {% if cliente.provincia %}
-                                                                                            {{ cliente.provincia.provincia }}
-                                                                                        {% else %}
-                                                                                            Sin Provincia
-                                                                                        {% endif %}
-                                                                                    </td>
-
-                                                                                    <td>{{ cliente.ciudad }}</td>
-
-                                                                                    <td class="d-none d-md-table-cell">{{ cliente.direccion }}</td>
-
-                                                                                    <td class="d-none d-md-table-cell">
-                                                                                        {% if cliente.zona %}
-                                                                                            {{ cliente.zona.nombre }}
-                                                                                        {% else %}
-                                                                                            Sin Zona
-                                                                                        {% endif %}
-                                                                                    </td>
-
-                                                                                    <td>
-                                                                                        {% if cliente.tipo_cliente %}
-                                                                                            {{ cliente.tipo_cliente.tipo_cliente }}
-                                                                                        {% else %}
-                                                                                            Sin Tipo
-                                                                                        {% endif %}
-                                                                                    </td>
-
-                                                                                    <td class="d-none d-md-table-cell">
-                                                                                        {% if cliente.sector_industrial %}
-                                                                                            {{ cliente.sector_industrial.sector_industrial }}
-                                                                                        {% else %}
-                                                                                            Sin Sector
-                                                                                        {% endif %}
-                                                                                    </td>
-
-                                                                                    <td>
-<a href="{% url 'create_editar_cliente' cliente.id %}" class="btn btn-sm btn-warning">Editar</a>
-                                                                                    </td>
-                                                                                </tr>
-                                                                                {% empty %}
-                                                                                <tr>
-                                                                                    <td colspan="10" class="text-center text-muted">No hay clientes registrados</td>
-                                                                                </tr>
-                                                                                {% endfor %}
-                                                                            </tbody>
-                                                                </table>
-                                                        </div>
-                                                    </div>
-                                            </div>
-                                        </div>
-                                </div>
-                            </fieldset>
-
-                        </div>
-                    </div>
-                </section>
-        </main>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+  </section>
+</main>
 
 {% endblock %}

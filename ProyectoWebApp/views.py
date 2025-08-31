@@ -1,5 +1,6 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.conf import settings  # opcional, por si quieres condicionar por DEBUG
 from itertools import zip_longest
+from django.shortcuts import render, redirect, get_object_or_404
 
 # IMPORTA TUS MODELOS (incluye AnalisisAguaDetalle)
 from InfoClientes.models import (
@@ -8,7 +9,6 @@ from InfoClientes.models import (
     AnalisisAguaDetalle,
 )
 
-# Create your views here.
 """
 Creación de Vistas del Proyecto:
 1. Home
@@ -25,15 +25,15 @@ def home(request):
 # Mostrar en página lo que está en la BD
 def informacion_cliente(request):
     provincias = Provincia.objects.all().order_by('nombre')
-    ciudades = Ciudad.objects.all().order_by('nombre')
+    ciudades = Ciudad.objects.all().order_by('nombre')  # (no usado en template actual, pero ok)
     zonas = Zona.objects.all().order_by('nombre')
     tipos_cliente = TipoCliente.objects.all().order_by('nombre')
     sectores = SectorIndustrial.objects.all().order_by('nombre')
 
-    clientes = Clientes.objects.all().order_by('nombre')
-    equipos = Equipo.objects.all().order_by('nombre')
-    analisis = AnalisisAgua.objects.all().order_by('fecha')
-    tipos_equipo = TipoEquipo.objects.all().order_by('nombre')
+    clientes = Clientes.objects.all().order_by('nombre')  # (no usado en template actual, pero ok)
+    equipos = Equipo.objects.all().order_by('nombre')     # se usa en el <select> de “Nombre del Equipo”
+    analisis = AnalisisAgua.objects.all().order_by('fecha')  # (no usado, pero ok)
+    tipos_equipo = TipoEquipo.objects.all().order_by('nombre')  # se usa en el <select> de Tipo de Equipo
 
     context = {
         'provincias': provincias,
@@ -52,56 +52,57 @@ def informacion_cliente(request):
 # Guardar los datos de información cliente
 def create_informacion_cliente(request):
     if request.method == 'POST':
+
+        # === DEBUG ===
+        print("\n========== [DEBUG] create_informacion_cliente ==========")
+        print("POST keys:", list(request.POST.keys()))
+        print("FILES keys:", list(request.FILES.keys()))
+        # =====================================================
+
         # Datos generales del cliente
         logo = request.FILES.get('logo_empresa')
 
-        nombre_comercial = request.POST.get('nombre_comercial', '')
-        razon_social = request.POST.get('razon_social', '')
-        ruc = request.POST.get('ruc', '')
+        nombre_comercial = request.POST.get('nombre_comercial', '').strip()
+        ruc = request.POST.get('ruc', '').strip()
         provincia = request.POST.get('provincia', '')
-        ciudad = request.POST.get('ciudad', '')
-        direccion = request.POST.get('direccion', '')
+        ciudad = request.POST.get('ciudad', '').strip()
+        direccion = request.POST.get('direccion', '').strip()
         zona_industrial = request.POST.get('zona_industrial', '')
         tipo_cliente = request.POST.get('tipo_cliente', '')
         sector_industrial = request.POST.get('sector_industrial', '')
 
-        # Contactos (aún no se guardan en modelo, pero se leen)
+        # Contactos
         nombres_contacto = request.POST.getlist('nombre[]')
         cargos_contacto = request.POST.getlist('cargo[]')
         telefonos_contacto = request.POST.getlist('telefono[]')
         emails_contacto = request.POST.getlist('email_contacto[]')
 
-        # Datos de equipos
+        # Equipos
         equipos = request.POST.getlist('equipo[]')
         tipos_equipo = request.POST.getlist('tipo_equipo[]')
         imagenes_equipos = request.FILES.getlist('imagen_equipo[]')
 
+        # === DEBUG ===
+        print("Cliente -> nombre:", nombre_comercial, "| ruc:", ruc, "| provincia_id:", provincia,
+              "| ciudad:", ciudad, "| direccion:", direccion, "| zona_id:", zona_industrial,
+              "| tipo_cliente_id:", tipo_cliente, "| sector_id:", sector_industrial)
+        print("Contactos (nombre, cargo, tel, email):",
+              list(zip_longest(nombres_contacto, cargos_contacto, telefonos_contacto, emails_contacto, fillvalue='')))
+        print("Equipos (nombres):", equipos)
+        print("Tipos equipo (ids):", tipos_equipo)
+        print("Imagenes equipos:", [f.name for f in imagenes_equipos] if imagenes_equipos else [])
+        # =================
+
         equipos_completos = list(zip_longest(equipos, tipos_equipo, imagenes_equipos, fillvalue=None))
 
-        # Variables de análisis de agua
         variables_agua = [
-            "alcalinidad_p", "alcalinidad_m", "alcalinidad_carbonatos", "alcalinidad_bicarbonatos",
-            "alcalinidad_hidroxidos", "dureza_total", "hierro", "oxigeno_disuelto",
-            "sulfito", "fosfato", "posca_residual", "solidos_suspendidos",
-            "solidos_totales", "conductividad", "cloruros", "ph",
-            "ciclos_concentracion", "purga", "silice", "indice_langellier",
-            "nitritos", "turbidez", "transporte_dureza", "transporte_silice"
+            "alcalinidad_p","alcalinidad_m","alcalinidad_carbonatos","alcalinidad_bicarbonatos",
+            "alcalinidad_hidroxidos","dureza_total","hierro","oxigeno_disuelto",
+            "sulfito","fosfato","posca_residual","solidos_suspendidos",
+            "solidos_totales","conductividad","cloruros","ph",
+            "ciclos_concentracion","purga","silice","indice_langellier",
+            "nitritos","turbidez","transporte_dureza","transporte_silice"
         ]
-
-        # Debug
-        print("Logo:", logo)
-        print("Nombre Comercial:", nombre_comercial)
-        print("Razón Social:", razon_social)
-        print("RUC:", ruc)
-        print("Provincia:", provincia)
-        print("Ciudad:", ciudad)
-        print("Dirección:", direccion)
-        print("Zona Industrial:", zona_industrial)
-        print("Tipo de Cliente:", tipo_cliente)
-        print("Sector Industrial:", sector_industrial)
-        print("Contactos:", list(zip(nombres_contacto, cargos_contacto, telefonos_contacto, emails_contacto)))
-        print("Equipos:", list(zip(equipos, tipos_equipo)))
-        print("Equipos1:", list(zip(equipos, tipos_equipo, imagenes_equipos)))
 
         provincia_obj = Provincia.objects.get(id=provincia) if provincia else None
         zona_obj = Zona.objects.get(id=zona_industrial) if zona_industrial else None
@@ -121,27 +122,41 @@ def create_informacion_cliente(request):
         )
         cliente.save()
 
+        # === DEBUG ===
+        print(f"Cliente creado: id={cliente.id}, nombre={cliente.nombre}")
+        # ==============
+
         # Equipos
         equipos_instancias = []
         for idx, (nombre_eq, tipo_eq, imagen_eq) in enumerate(equipos_completos, 1):
-            equipo = Equipo(
+            nombre_eq = (nombre_eq or "").strip()
+            if not nombre_eq:
+                # === DEBUG ===
+                print(f"[Equipo #{idx}] vacío, se omite.")
+                # ==============
+                continue
+
+            tipo_id = int(tipo_eq) if tipo_eq else None
+
+            equipo = Equipo.objects.create(
                 cliente=cliente,
                 nombre=nombre_eq,
-                tipo_id=tipo_eq,   # recibes el id del select
-                imagen=imagen_eq
+                tipo_id=tipo_id,
+                imagen=imagen_eq or None
             )
-            equipo.save()
             equipos_instancias.append(equipo)
 
+            # === DEBUG (AÑADIDO) ===
+            print(f"[Equipo #{idx}] creado -> id={equipo.id}, nombre={equipo.nombre}, tipo_id={tipo_id}, imagen={'sí' if imagen_eq else 'no'}")
+            # =======================
+
         # Análisis por equipo (detalle min/max)
-        analisis_agua = []
+        total_detalles = 0  # === DEBUG (AÑADIDO) ===
         for idx, equipo in enumerate(equipos_instancias, 1):
-            equipo_agua = {}
+            detalles_equipo = 0  # === DEBUG (AÑADIDO) ===
             for var in variables_agua:
                 min_val = request.POST.get(f"min_{var}_{idx}", "")
                 max_val = request.POST.get(f"max_{var}_{idx}", "")
-                equipo_agua[var] = {"min": min_val, "max": max_val}
-
                 if min_val or max_val:
                     AnalisisAguaDetalle.objects.create(
                         equipo=equipo,
@@ -149,22 +164,21 @@ def create_informacion_cliente(request):
                         min_val=min_val or None,
                         max_val=max_val or None
                     )
+                    detalles_equipo += 1   # === DEBUG (AÑADIDO) ===
+                    total_detalles += 1     # === DEBUG (AÑADIDO) ===
+            # === DEBUG (AÑADIDO) ===
+            print(f"[Equipo id={equipo.id}] detalles creados: {detalles_equipo}")
+            # =======================
 
-            analisis_agua.append({
-                "equipo": equipo.nombre,
-                "tipo": equipo.tipo,
-                "imagen": equipo.imagen,
-                "analisis": equipo_agua
-            })
+        # === DEBUG (AÑADIDO) ===
+        print(f"TOTAL detalles AnalisisAguaDetalle creados: {total_detalles}")
+        print("=========================================================\n")
+        # =======================
 
-        # Debug final
-        for i, a in enumerate(analisis_agua, 1):
-            print(f"Análisis de Agua Equipo {i}:", a)
+        return redirect('lista_cliente')
 
-        return redirect('/informacion_cliente/')
-
-    return redirect('/informacion_cliente/')
-
+    # al final de create_informacion_cliente
+    return redirect('informacion_cliente')  # en vez de '/informacion_cliente/'
 
 def ingreso_datos(request):
     return render(request, "ProyectoWebApp/ingreso_datos.html")
@@ -179,7 +193,10 @@ def planificacion(request):
     return render(request, "ProyectoWebApp/planificacion.html")
 
 def lista_cliente(request):
-    clientes = Clientes.objects.all()
+    clientes = (Clientes.objects
+                .select_related('provincia','zona','tipo_cliente','sector_industrial')
+                .all()
+                .order_by('nombre'))
     return render(request, "ProyectoWebApp/lista_cliente.html", {"clientes": clientes})
 
 
@@ -203,10 +220,10 @@ def editar_cliente(request, cliente_id):
 
     if request.method == "POST":
         # Datos del cliente
-        cliente.nombre = request.POST.get("nombre_comercial", cliente.nombre)
-        cliente.ruc = request.POST.get("ruc", cliente.ruc)
-        cliente.ciudad = request.POST.get("ciudad", cliente.ciudad)
-        cliente.direccion = request.POST.get("direccion", cliente.direccion)
+        cliente.nombre = request.POST.get("nombre_comercial", cliente.nombre).strip() or cliente.nombre
+        cliente.ruc = request.POST.get("ruc", cliente.ruc).strip() or cliente.ruc
+        cliente.ciudad = request.POST.get("ciudad", cliente.ciudad).strip() or cliente.ciudad
+        cliente.direccion = request.POST.get("direccion", cliente.direccion).strip() or cliente.direccion
         cliente.logo = request.FILES.get("logo_empresa", cliente.logo)
 
         provincia = request.POST.get("provincia")
@@ -227,7 +244,7 @@ def editar_cliente(request, cliente_id):
 
         cliente.save()
 
-        # Reemplazar equipos + análisis
+        # Reemplazar equipos + análisis (simplificado: borrar y recrear)
         cliente.equipo_set.all().delete()
 
         equipos = request.POST.getlist("equipo[]")
@@ -246,21 +263,23 @@ def editar_cliente(request, cliente_id):
         ]
 
         for idx, (nombre_eq, tipo_eq, imagen_eq) in enumerate(equipos_completos, 1):
+            nombre_eq = (nombre_eq or "").strip()
             if not nombre_eq:
                 continue
+
+            tipo_id = int(tipo_eq) if tipo_eq else None
 
             equipo = Equipo.objects.create(
                 cliente=cliente,
                 nombre=nombre_eq,
-                tipo_id=tipo_eq,
-                imagen=imagen_eq
+                tipo_id=tipo_id,
+                imagen=imagen_eq or None
             )
 
             # análisis asociados
             for var in variables_agua:
                 min_val = request.POST.get(f"min_{var}_{idx}", "")
                 max_val = request.POST.get(f"max_{var}_{idx}", "")
-
                 if min_val or max_val:
                     AnalisisAguaDetalle.objects.create(
                         equipo=equipo,
@@ -274,10 +293,11 @@ def editar_cliente(request, cliente_id):
     # GET → Renderizar formulario con datos actuales
     context = {
         "cliente": cliente,
-        "provincias": Provincia.objects.all(),
-        "zonas": Zona.objects.all(),
-        "tipos_cliente": TipoCliente.objects.all(),
-        "sectores": SectorIndustrial.objects.all(),
-        "equipos": cliente.equipo_set.all(),
+        "provincias": Provincia.objects.all().order_by("nombre"),
+        "zonas": Zona.objects.all().order_by("nombre"),
+        "tipos_cliente": TipoCliente.objects.all().order_by("nombre"),
+        "sectores": SectorIndustrial.objects.all().order_by("nombre"),
+        "equipos": cliente.equipo_set.all().order_by("nombre"),
+        "tipos_equipo": TipoEquipo.objects.all().order_by("nombre"),
     }
     return render(request, "ProyectoWebApp/editar_cliente.html", context)

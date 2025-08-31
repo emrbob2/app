@@ -7,271 +7,254 @@
 <link href="{% static 'ProyectoWebApp/css/gestion-form.css' %}" rel="stylesheet">
 
 <main>
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-12 col-md-6"></div>
-            <div class="col-12 col-md-6 d-flex justify-content-end align-items-center p-3">
-                <nav class="d-flex align-items-center">
-                    <a href="#" class="d-flex align-items-center me-3 text-decoration-none">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm9 11a1 1 0 0 1-2 0v-2a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3v2a1 1 0 0 1-2 0v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2z"/>
-                        </svg>
-                        <span class="ms-2">Juan Pérez</span>
-                    </a>
-                    <a href="#" class="btn btn-sm btn-outline-danger">Cerrar sesión</a>
-                </nav>
-            </div>
-        </div>
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12 col-md-6"></div>
+      <div class="col-12 col-md-6 d-flex justify-content-end align-items-center p-3">
+        <nav class="d-flex align-items-center">
+          <a href="#" class="d-flex align-items-center me-3 text-decoration-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18">
+              <path d="M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm9 11a1 1 0 0 1-2 0v-2a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3v2a1 1 0 0 1-2 0v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2z"/>
+            </svg>
+            <span class="ms-2">Juan Pérez</span>
+          </a>
+          <a href="#" class="btn btn-sm btn-outline-danger">Cerrar sesión</a>
+        </nav>
+      </div>
     </div>
+  </div>
 
-    <section>
-        <div class="row">
-            <div>
-                <form id="msform" method="POST" action="{% url 'create_editar_cliente' cliente_id=cliente.id %}" enctype="multipart/form-data">
+  <section>
+    <div class="row">
+      <div>
+        <form method="post" enctype="multipart/form-data" action="{% url 'editar_cliente' cliente.id %}">
+          {% csrf_token %}
 
-                    {% csrf_token %}
+          <!-- Fieldset 1: Datos de la empresa -->
+          <fieldset class="active">
+            <div class="container-fluid">
+              <div class="row">
+                <!-- Logo -->
+                <div class="col-12 col-md-3">
+                  <aside>
+                    <a href="#" onclick="document.getElementById('logo_empresa').click(); return false;" class="d-flex flex-column align-items-center text-decoration-none">
+                      <img id="preview_logo"
+                           src="{% if cliente.logo %}{{ cliente.logo.url }}{% else %}{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}{% endif %}"
+                           alt="Logo" width="175" height="175" class="mb-2">
+                      <span>Subir imagen</span>
+                    </a>
+                    <input type="file" id="logo_empresa" name="logo_empresa" class="d-none" accept="image/*">
+                  </aside>
+                </div>
 
-                    <!-- Fieldset 1: Datos de la empresa -->
-                    <fieldset class="active">
-                        <div class="container-fluid">
-                            <div class="row">
-                                <!-- Logo -->
-                                <div class="col-12 col-md-3">
-                                    <aside>
-                                        <a href="#" onclick="document.getElementById('logo_empresa').click(); return false;" class="d-flex flex-column align-items-center text-decoration-none">
-                                            <img id="preview_logo"
-                                                 src="{% if cliente.logo %}{{ cliente.logo.url }}{% else %}{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}{% endif %}"
-                                                 alt="Logo" width="175" height="175" class="mb-2">
-                                            <span>Subir imagen</span>
-                                        </a>
-                                        <input type="file" id="logo_empresa" name="logo_empresa" class="d-none" accept="image/*">
-                                    </aside>
-                                </div>
-
-                                <div class="col-12 col-md-9">
-                                    <!-- Datos de la Empresa -->
-                                    <div class="card shadow-lg border-1 rounded-3 tarjeta">
-                                        <div class="card-header text-white text-center">Datos de la Empresa</div>
-                                        <div class="card-body">
-                                            <div class="row g-3">
-                                                <div class="col-12 col-sm-6 col-md-4">
-                                                    <label for="nombre_comercial" class="form-label fw-semibold">Nombre Comercial*</label>
-                                                    <input required type="text" id="nombre_comercial" name="nombre_comercial"
-                                                           class="form-control custom-input" autocomplete="organization" maxlength="50"
-                                                           value="{{ cliente.nombre_comercial }}">
-                                                </div>
-                                                <div class="col-12 col-sm-6 col-md-4">
-                                                    <label for="ruc" class="form-label fw-semibold">RUC*</label>
-                                                    <input required type="text" id="ruc" name="ruc"
-                                                           class="form-control custom-input" maxlength="13"
-                                                           value="{{ cliente.ruc }}">
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Ubicación -->
-                                    <div class="card shadow-lg border-1 rounded-3 tarjeta mt-3">
-                                        <div class="card-header text-white text-center">Ubicación de la Empresa</div>
-                                        <div class="card-body">
-                                            <div class="row g-3">
-                                                <div class="col-12 col-sm-6 col-md-4">
-                                                    <label for="provincia" class="form-label fw-semibold">Provincia*</label>
-                                                    <select required id="provincia" name="provincia" class="form-select custom-input">
-                                                        <option value="">-- Seleccione una Provincia --</option>
-                                                        {% for provincia in provincias %}
-                                                            <option value="{{ provincia.id }}" {% if cliente.provincia and cliente.provincia.id == provincia.id %}selected{% endif %}>
-                                                                {{ provincia.provincia }}
-                                                            </option>
-                                                        {% endfor %}
-                                                    </select>
-                                                </div>
-                                                <div class="col-12 col-sm-6 col-md-4">
-                                                    <label for="ciudad" class="form-label fw-semibold">Ciudad*</label>
-                                                    <input required type="text" id="ciudad" name="ciudad" class="form-control custom-input"
-                                                           value="{{ cliente.ciudad }}">
-                                                </div>
-                                                <div class="col-12 col-sm-6 col-md-4">
-                                                    <label for="direccion" class="form-label fw-semibold">Dirección*</label>
-                                                    <input required type="text" id="direccion" name="direccion" class="form-control custom-input"
-                                                           value="{{ cliente.direccion }}">
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Adicional -->
-                                    <div class="card shadow-lg border-1 rounded-3 tarjeta mt-3">
-                                        <div class="card-header text-white text-center">Adicional de la Empresa</div>
-                                        <div class="card-body">
-                                            <div class="row g-3">
-                                                <div class="col-12 col-sm-6 col-md-4">
-                                                    <label for="zona_industrial" class="form-label fw-semibold">Zona Industrial*</label>
-                                                    <select required id="zona_industrial" name="zona_industrial" class="form-select custom-input">
-                                                        <option value="">-- Seleccione Zona --</option>
-                                                        {% for z in zonas %}
-                                                            <option value="{{ z.id }}" {% if cliente.zona and cliente.zona.id == z.id %}selected{% endif %}>
-                                                                {{ z.nombre }}
-                                                            </option>
-                                                        {% endfor %}
-                                                    </select>
-                                                </div>
-
-                                                <div class="col-12 col-sm-6 col-md-4">
-                                                    <label for="tipo_cliente" class="form-label fw-semibold">Tipo de Cliente*</label>
-                                                    <select required id="tipo_cliente" name="tipo_cliente" class="form-select custom-input">
-                                                        <option value="">-- Seleccione Tipo Cliente --</option>
-                                                        {% for t in tipos_cliente %}
-                                                            <option value="{{ t.id }}" {% if cliente.tipo_cliente and cliente.tipo_cliente.id == t.id %}selected{% endif %}>
-                                                                {{ t.tipo_cliente }}
-                                                            </option>
-                                                        {% endfor %}
-                                                    </select>
-                                                </div>
-
-                                                    <div class="col-12 col-sm-6 col-md-4">
-                                                        <label for="sector_industrial" class="form-label fw-semibold">Sector Industrial*</label>
-                                                        <select required id="sector_industrial" name="sector_industrial" class="form-select custom-input">
-                                                            <option value="">-- Seleccione Sector Industrial --</option>
-                                                            {% for s in sectores_industriales %}
-                                                                <option value="{{ s.id }}" {% if cliente.sector_industrial and cliente.sector_industrial.id == s.id %}selected{% endif %}>
-                                                                    {{ s.sector_industrial }}
-                                                                </option>
-                                                            {% endfor %}
-                                                        </select>
-                                                    </div>
-
-                                            </div>
-                                        </div>
-                                        <div class="card-footer text-end">
-                                            <input type="button" class="next action-button btn btn-primary px-4" value="Next"/>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                <div class="col-12 col-md-9">
+                  <!-- Datos de la Empresa -->
+                  <div class="card shadow-lg border-1 rounded-3 tarjeta">
+                    <div class="card-header text-white text-center">Datos de la Empresa</div>
+                    <div class="card-body">
+                      <div class="row g-3">
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="nombre_comercial" class="form-label fw-semibold">Nombre Comercial*</label>
+                          <input required type="text" id="nombre_comercial" name="nombre_comercial"
+                                 class="form-control custom-input" autocomplete="organization" maxlength="50"
+                                 value="{{ cliente.nombre }}">
                         </div>
-                    </fieldset>
-
-                    <!-- Fieldset 2: Contactos -->
-                     
-                    <fieldset>
-                        <div class="card shadow-lg border-1 rounded-3 tarjeta">
-                            <div class="card-header text-white text-center">Información de Contactos</div>
-                            <div class="card-body" id="contactos-container">
-                                {% for contacto in cliente.contactos.all %}
-                                <div class="row g-2 align-items-end mb-2">
-                                    <div class="col-12 col-md-3">
-                                        <input type="text" name="nombre[]" class="form-control" placeholder="Nombre" value="{{ contacto.nombre }}">
-                                    </div>
-                                    <div class="col-12 col-md-3">
-                                        <input type="text" name="cargo[]" class="form-control" placeholder="Cargo" value="{{ contacto.cargo }}">
-                                    </div>
-                                    <div class="col-12 col-md-3">
-                                        <input type="text" name="telefono[]" class="form-control" placeholder="Teléfono" value="{{ contacto.telefono }}">
-                                    </div>
-                                    <div class="col-12 col-md-3">
-                                        <input type="email" name="email_contacto[]" class="form-control" placeholder="Email" value="{{ contacto.email }}">
-                                    </div>
-                                </div>
-                                {% endfor %}
-                                <button type="button" id="agregar-contacto" class="btn btn-secondary px-3 mt-2">Agregar Contacto</button>
-                                <div class="card-footer text-end mt-3">
-                                    <input type="button" class="previous action-button-previous btn btn-secondary px-4"
-                                    value="Previous"/>
-                                    <input type="button" class="next action-button btn btn-primary px-4" value="Next"/>
-                                </div>
-                            </div>
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="ruc" class="form-label fw-semibold">RUC*</label>
+                          <input required type="text" id="ruc" name="ruc"
+                                 class="form-control custom-input" maxlength="13"
+                                 value="{{ cliente.ruc }}">
                         </div>
-                    </fieldset>
+                      </div>
+                    </div>
+                  </div>
 
-                    <!-- Fieldset 3: Equipos -->
-                    <fieldset>
-                        <div class="card shadow-lg border-1 rounded-3 tarjeta">
-                            <div class="card-header text-white text-center">Agregar Equipos</div>
-                            <div class="card-body" id="equipos-container">
-                                {% for equipo in cliente.equipos.all %}
-                                <div class="equipo-item border rounded p-3 mb-4 shadow-sm">
-                                    <div class="row g-2 align-items-start">
-                                        <div class="col-12 col-md-6 d-flex justify-content-center">
-                                            <aside>
-                                                <a href="#" onclick="document.getElementById('imagen_equipo_{{ forloop.counter }}').click(); return false;" class="d-flex flex-column align-items-center text-decoration-none">
-                                                    <img id="preview_equipo_{{ forloop.counter }}"
-                                                         src="{% if equipo.imagen %}{{ equipo.imagen.url }}{% else %}{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}{% endif %}"
-                                                         alt="Imagen Equipo" width="175" height="175" class="mb-2">
-                                                    <span>Subir imagen</span>
-                                                </a>
-                                                <input type="file" id="imagen_equipo_{{ forloop.counter }}" name="imagen_equipo[]" class="d-none" accept="image/*">
-                                            </aside>
-                                        </div>
-
-                                        <div class="col-12 col-md-6">
-                                            <div class="mb-3">
-                                                <label class="form-label fw-semibold">Nombre Equipo*</label>
-                                                <input type="text" name="equipo[]" class="form-control" value="{{ equipo.nombre }}">
-                                            </div>
-                                            <div class="mb-3">
-                                                <label class="form-label fw-semibold">Tipo Equipo*</label>
-                                                <input type="text" name="tipo_equipo[]" class="form-control" value="{{ equipo.tipo }}">
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Análisis de Agua -->
-                                    <!-- Análisis de Agua -->
-                                    <div class="card-header text-white text-center bg-secondary mt-3">Análisis de Agua</div>
-                                    <table class="table table-bordered align-middle">
-                                        <thead class="table-light">
-                                            <tr>
-                                                <th>Variable</th>
-                                                <th>Valor Mínimo</th>
-                                                <th>Valor Máximo</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {% for analisis in equipo.analisis.all %}
-                                            <tr>
-                                                <td>{{ analisis.variable }}</td>
-                                                    <td>
-                                                    <input type="text" 
-                                                            name="min_{{ analisis.variable }}_{{ forloop.parentloop.counter }}" 
-                                                            value="{{ analisis.min_val }}" 
-                                                            class="form-control">
-                                                    </td>
-                                                    <td>
-                                                    <input type="text" 
-                                                            name="max_{{ analisis.variable }}_{{ forloop.parentloop.counter }}" 
-                                                            value="{{ analisis.max_val }}" 
-                                                            class="form-control">
-                                                    </td>
-                                            </tr>
-                                            {% endfor %}
-
-                                            <!-- Aquí se agregarán nuevos análisis con JS -->
-                                            <tr>
-                                                <td><input type="text" name="variable_nueva[]" class="form-control"></td>
-                                                <td><input type="text" name="min_nueva[]" class="form-control"></td>
-                                                <td><input type="text" name="max_nueva[]" class="form-control"></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-
-                                </div>
-                                {% endfor %}
-
-                                <button type="button" id="agregar-equipo" class="btn btn-secondary px-3 mt-2">Agregar Equipo</button>
-
-                                <div class="card-footer text-end mt-3">
-                                    <input type="button" class="previous action-button-previous btn btn-secondary px-4" value="Previous"/>
-                                    <input type="submit" class="next action-button btn btn-primary px-4" value="Guardar"/>
-                                </div>
-                            </div>
+                  <!-- Ubicación -->
+                  <div class="card shadow-lg border-1 rounded-3 tarjeta mt-3">
+                    <div class="card-header text-white text-center">Ubicación de la Empresa</div>
+                    <div class="card-body">
+                      <div class="row g-3">
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="provincia" class="form-label fw-semibold">Provincia*</label>
+                          <select required id="provincia" name="provincia" class="form-select custom-input">
+                            <option value="">-- Seleccione una Provincia --</option>
+                            {% for provincia in provincias %}
+                              <option value="{{ provincia.id }}"
+                                      {% if cliente.provincia and cliente.provincia.id == provincia.id %}selected{% endif %}>
+                                {{ provincia.nombre }}
+                              </option>
+                            {% endfor %}
+                          </select>
                         </div>
-                    </fieldset>
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="ciudad" class="form-label fw-semibold">Ciudad*</label>
+                          <input required type="text" id="ciudad" name="ciudad" class="form-control custom-input"
+                                 value="{{ cliente.ciudad }}">
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="direccion" class="form-label fw-semibold">Dirección*</label>
+                          <input required type="text" id="direccion" name="direccion" class="form-control custom-input"
+                                 value="{{ cliente.direccion }}">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
 
-                </form>
+                  <!-- Adicional -->
+                  <div class="card shadow-lg border-1 rounded-3 tarjeta mt-3">
+                    <div class="card-header text-white text-center">Adicional de la Empresa</div>
+                    <div class="card-body">
+                      <div class="row g-3">
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="zona_industrial" class="form-label fw-semibold">Zona Industrial*</label>
+                          <select required id="zona_industrial" name="zona_industrial" class="form-select custom-input">
+                            <option value="">-- Seleccione Zona --</option>
+                            {% for z in zonas %}
+                              <option value="{{ z.id }}" {% if cliente.zona and cliente.zona.id == z.id %}selected{% endif %}>
+                                {{ z.nombre }}
+                              </option>
+                            {% endfor %}
+                          </select>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="tipo_cliente" class="form-label fw-semibold">Tipo de Cliente*</label>
+                          <select required id="tipo_cliente" name="tipo_cliente" class="form-select custom-input">
+                            <option value="">-- Seleccione Tipo Cliente --</option>
+                            {% for t in tipos_cliente %}
+                              <option value="{{ t.id }}" {% if cliente.tipo_cliente and cliente.tipo_cliente.id == t.id %}selected{% endif %}>
+                                {{ t.nombre }}
+                              </option>
+                            {% endfor %}
+                          </select>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="sector_industrial" class="form-label fw-semibold">Sector Industrial*</label>
+                          <select required id="sector_industrial" name="sector_industrial" class="form-select custom-input">
+                            <option value="">-- Seleccione Sector Industrial --</option>
+                            {% for s in sectores %}
+                              <option value="{{ s.id }}" {% if cliente.sector_industrial and cliente.sector_industrial.id == s.id %}selected{% endif %}>
+                                {{ s.nombre }}
+                              </option>
+                            {% endfor %}
+                          </select>
+                        </div>
+
+                      </div>
+                    </div>
+                    <div class="card-footer text-end">
+                      <input type="button" class="next action-button btn btn-primary px-4" value="Next"/>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-        </div>
-    </section>
+          </fieldset>
+
+          <!-- Fieldset 2: Contactos (hoy no se persisten en editar_cliente) -->
+          <fieldset>
+            <div class="card shadow-lg border-1 rounded-3 tarjeta">
+              <div class="card-header text-white text-center">Información de Contactos</div>
+              <div class="card-body" id="contactos-container">
+                {# Si luego agregas un modelo Contacto y lógica en la vista, aquí lo mapeamos #}
+                <button type="button" id="agregar-contacto" class="btn btn-secondary px-3 mt-2">Agregar Contacto</button>
+                <div class="card-footer text-end mt-3">
+                  <input type="button" class="previous action-button-previous btn btn-secondary px-4" value="Previous"/>
+                  <input type="button" class="next action-button btn btn-primary px-4" value="Next"/>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Fieldset 3: Equipos -->
+          <fieldset>
+            <div class="card shadow-lg border-1 rounded-3 tarjeta">
+              <div class="card-header text-white text-center">Agregar/Editar Equipos</div>
+              <div class="card-body" id="equipos-container">
+
+                {% for equipo in cliente.equipo_set.all %}
+                <div class="equipo-item border rounded p-3 mb-4 shadow-sm">
+                  <div class="row g-2 align-items-start">
+                    <div class="col-12 col-md-6 d-flex justify-content-center">
+                      <aside>
+                        <a href="#" onclick="document.getElementById('imagen_equipo_{{ forloop.counter }}').click(); return false;" class="d-flex flex-column align-items-center text-decoration-none">
+                          <img id="preview_equipo_{{ forloop.counter }}"
+                               src="{% if equipo.imagen %}{{ equipo.imagen.url }}{% elif equipo.imagen_efectiva_url %}{{ equipo.imagen_efectiva_url }}{% else %}{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}{% endif %}"
+                               alt="Imagen Equipo" width="175" height="175" class="mb-2">
+                          <span>Subir imagen</span>
+                        </a>
+                        <input type="file" id="imagen_equipo_{{ forloop.counter }}" name="imagen_equipo[]" class="d-none" accept="image/*">
+                      </aside>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                      <div class="mb-3">
+                        <label class="form-label fw-semibold">Nombre Equipo*</label>
+                        <input type="text" name="equipo[]" class="form-control" value="{{ equipo.nombre }}">
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label fw-semibold">Tipo Equipo*</label>
+                        <select name="tipo_equipo[]" class="form-select">
+                          <option value="">-- Selecciona tipo --</option>
+                          {% for te in tipos_equipo %}
+                            <option value="{{ te.id }}" {% if equipo.tipo and equipo.tipo.id == te.id %}selected{% endif %}>
+                              {{ te.nombre }}
+                            </option>
+                          {% endfor %}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Análisis de Agua -->
+                  <div class="card-header text-white text-center bg-secondary mt-3">Análisis de Agua</div>
+                  <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Variable</th>
+                        <th>Valor Mínimo</th>
+                        <th>Valor Máximo</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for analisis in equipo.analisis.all %}
+                      <tr>
+                        <td>{{ analisis.variable }}</td>
+                        <td>
+                          <input type="text"
+                                 name="min_{{ analisis.variable }}_{{ forloop.parentloop.counter }}"
+                                 value="{{ analisis.min_val }}"
+                                 class="form-control">
+                        </td>
+                        <td>
+                          <input type="text"
+                                 name="max_{{ analisis.variable }}_{{ forloop.parentloop.counter }}"
+                                 value="{{ analisis.max_val }}"
+                                 class="form-control">
+                        </td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+                {% endfor %}
+
+                <button type="button" id="agregar-equipo" class="btn btn-secondary px-3 mt-2">Agregar Equipo</button>
+
+                <div class="card-footer text-end mt-3">
+                  <input type="button" class="previous action-button-previous btn btn-secondary px-4" value="Previous"/>
+                  <input type="submit" class="next action-button btn btn-primary px-4" value="Guardar"/>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+        </form>
+      </div>
+    </div>
+  </section>
 </main>
 
 <script src="{% static 'ProyectoWebApp/js/multistep.js' %}"></script>

@@ -95,9 +95,15 @@ class EquipoAdmin(AuditAdminMixin, admin.ModelAdmin):
     readonly_fields = ('slug',)
 
     def imagen_preview(self, obj):
-        if obj.tipo and obj.tipo.imagen:
+        # 1) Mostrar imagen propia del equipo, si existe
+        if getattr(obj, 'imagen', None):
+            return format_html('<img src="{}" style="height:40px;"/>', obj.imagen.url)
+        # 2) Si no tiene, usar la imagen del tipo de equipo (fallback)
+        if obj.tipo and getattr(obj.tipo, 'imagen', None):
             return format_html('<img src="{}" style="height:40px;"/>', obj.tipo.imagen.url)
+        # 3) Ninguna disponible
         return "Sin imagen"
+    imagen_preview.short_description = "Imagen"
 
 # ------------------------
 # Análisis de Agua (modelo ancho por cliente)

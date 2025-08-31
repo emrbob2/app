@@ -1,47 +1,136 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const container = document.getElementById("contactos-container");
-    const btnAgregar = document.getElementById("agregar-contacto");
+// static/ProyectoWebApp/js/agregar_contacto.js
+// - El botón "Eliminar contacto" aparece en CADA tarjeta
+// - Permite dejar 0 contactos si ALLOW_ZERO_CONTACTS = true
+// - Renumera ids/for de labels
+// - Validación simple de email/teléfono/duplicados
+document.addEventListener('DOMContentLoaded', () => {
+  const container = document.getElementById('contactos-container');
+  if (!container) return;
 
-    let contador = 1; // contador para generar IDs únicos
+  const btnAgregar = document.getElementById('agregar-contacto');
 
-    btnAgregar.addEventListener("click", () => {
-        contador++; // incrementamos en cada contacto nuevo
+  // ¿Se permite que queden 0 contactos?
+  const ALLOW_ZERO_CONTACTS = true;
 
-        // Crear contenedor del nuevo contacto
-        const nuevoContacto = document.createElement("div");
-        nuevoContacto.classList.add("contacto-item", "mb-3", "p-3", "border", "rounded");
+  // Guarda una plantilla del primer contacto para recrearlo si el contenedor queda vacío
+  const TEMPLATE_HTML =
+    (container.querySelector('.contacto-item')?.outerHTML || '').trim() || null;
 
-        // Contenido del contacto con IDs únicos
-        nuevoContacto.innerHTML = `
-        <div class="row g-2 align-items-end">
-            <div class="col-12 col-md-3">
-                <label for="nombre_${contador}" class="form-label fw-semibold">Nombre</label>
-                <input type="text" id="nombre_${contador}" name="nombre[]" class="form-control" placeholder="Ej: Juan Pérez">
-            </div>
-            <div class="col-12 col-md-3">
-                <label for="cargo_${contador}" class="form-label fw-semibold">Cargo</label>
-                <input type="text" id="cargo_${contador}" name="cargo[]" class="form-control" placeholder="Ej: Administrador">
-            </div>
-            <div class="col-12 col-md-3">
-                <label for="telefono_${contador}" class="form-label fw-semibold">Teléfono</label>
-                <input type="text" id="telefono_${contador}" name="telefono[]" class="form-control" placeholder="Ej: 096909090">
-            </div>
-            <div class="col-12 col-md-3">
-                <label for="email_${contador}" class="form-label fw-semibold">Email</label>
-                <input type="email" id="email_${contador}" name="email_contacto[]" class="form-control" placeholder="Ej: usuario@dominio.com">
-            </div>
-            <div class="col-12 text-start mt-2">
-                <button type="button" class="btn btn-danger eliminar-contacto">Eliminar</button>
-            </div>
-        </div>
-        `;
+  // ---- helpers ----
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const phoneDigits = s => (s || '').replace(/\D+/g, '');
 
-        // Evento para eliminar este contacto
-        nuevoContacto.querySelector(".eliminar-contacto").addEventListener("click", () => {
-            container.removeChild(nuevoContacto);
-        });
+  function renumerarContactos() {
+    const items = container.querySelectorAll('.contacto-item');
+    items.forEach((el, idx) => {
+      const i = idx + 1;
 
-        // Agregar al contenedor
-        container.appendChild(nuevoContacto);
+      const nombre = el.querySelector('input[name="nombre[]"]');
+      const cargo  = el.querySelector('input[name="cargo[]"]');
+      const tel    = el.querySelector('input[name="telefono[]"]');
+      const email  = el.querySelector('input[name="email_contacto[]"]');
+
+      const lblNom = el.querySelector('label[for^="nombre_"]');
+      const lblCar = el.querySelector('label[for^="cargo_"]');
+      const lblTel = el.querySelector('label[for^="telefono_"]');
+      const lblEml = el.querySelector('label[for^="email_"]');
+
+      if (nombre) { nombre.id = `nombre_${i}`; if (lblNom) lblNom.htmlFor = `nombre_${i}`; }
+      if (cargo)  { cargo.id  = `cargo_${i}`;  if (lblCar) lblCar.htmlFor = `cargo_${i}`; }
+      if (tel)    { tel.id    = `telefono_${i}`; if (lblTel) lblTel.htmlFor = `telefono_${i}`; }
+      if (email)  { email.id  = `email_${i}`;  if (lblEml) lblEml.htmlFor = `email_${i}`; }
     });
+  }
+
+  function limpiar(item) {
+    item.querySelectorAll('input[type="text"], input[type="email"]').forEach(inp => {
+      inp.value = '';
+      inp.classList.remove('is-invalid', 'is-valid');
+    });
+  }
+
+  function crearDesdeTemplate() {
+    if (!TEMPLATE_HTML) return null;
+    const wrap = document.createElement('div');
+    wrap.innerHTML = TEMPLATE_HTML;
+    const el = wrap.firstElementChild;
+    // Asegurar que el botón eliminar esté visible y habilitado
+    const del = el.querySelector('.eliminar-contacto');
+    if (del) { del.classList.remove('d-none'); del.disabled = false; }
+    limpiar(el);
+    return el;
+  }
+
+  // ---- agregar ----
+  btnAgregar?.addEventListener('click', () => {
+    let nuevo;
+    const base = container.querySelector('.contacto-item');
+
+    if (base) {
+      nuevo = base.cloneNode(true);
+      limpiar(nuevo);
+      const del = nuevo.querySelector('.eliminar-contacto');
+      if (del) { del.classList.remove('d-none'); del.disabled = false; }
+    } else {
+      nuevo = crearDesdeTemplate();
+      if (!nuevo) { alert('No hay plantilla de contacto disponible.'); return; }
+    }
+
+    container.appendChild(nuevo);
+    renumerarContactos();
+
+    requestAnimationFrame(() => nuevo.querySelector('input')?.focus());
+  });
+
+  // ---- eliminar (delegación) ----
+  container.addEventListener('click', (e) => {
+    const btn = e.target.closest('.eliminar-contacto');
+    if (!btn) return;
+
+    const items = container.querySelectorAll('.contacto-item');
+    if (!ALLOW_ZERO_CONTACTS && items.length <= 1) {
+      alert('Debe existir al menos un contacto.');
+      return;
+    }
+    btn.closest('.contacto-item')?.remove();
+    renumerarContactos();
+  });
+
+  // ---- validación al enviar ----
+  const form = document.getElementById('msform');
+  form?.addEventListener('submit', (e) => {
+    const items = container.querySelectorAll('.contacto-item');
+    const emails = new Set();
+
+    for (const el of items) {
+      const email = el.querySelector('input[name="email_contacto[]"]')?.value.trim() || '';
+      const tel   = el.querySelector('input[name="telefono[]"]')?.value.trim() || '';
+
+      if (email && !emailRegex.test(email)) {
+        alert('Revisa el formato de los correos en Contactos.');
+        e.preventDefault(); return;
+      }
+      const telNums = phoneDigits(tel);
+      if (tel && telNums.length > 0 && telNums.length < 7) {
+        alert('El teléfono del contacto debe tener al menos 7 dígitos.');
+        e.preventDefault(); return;
+      }
+      if (email) {
+        const key = email.toLowerCase();
+        if (emails.has(key)) {
+          alert('Hay correos duplicados en Contactos.');
+          e.preventDefault(); return;
+        }
+        emails.add(key);
+      }
+    }
+  });
+
+  // ---- init ----
+  renumerarContactos();
+  // Muestra/habilita el botón eliminar del primer bloque inicial
+  container.querySelectorAll('.eliminar-contacto').forEach(b => {
+    b.classList.remove('d-none');
+    b.disabled = false;
+  });
 });

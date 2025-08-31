@@ -119,7 +119,7 @@ class Equipo(BaseModel):
     nombre = models.CharField(max_length=150)
     cliente = models.ForeignKey(Clientes, on_delete=models.CASCADE)
     tipo = models.ForeignKey(TipoEquipo, on_delete=models.SET_NULL, null=True, blank=True)
-    imagen = models.ImageField(upload_to="equipos/", null=True, blank=True)
+    imagen = models.ImageField(upload_to="equipos/", null=True, blank=True)  # la puedes mantener por si en el futuro quieres excepciones
     slug = models.SlugField(max_length=150, blank=True)
 
     def __str__(self):
@@ -129,6 +129,34 @@ class Equipo(BaseModel):
         # El slug se combina con el cliente para evitar conflictos de nombres iguales en distintos clientes
         self.slug = slugify(f"{self.cliente.nombre}-{self.nombre}")
         super().save(*args, **kwargs)
+
+    # --- IMAGEN EFECTIVA ---
+    def get_imagen_efectiva(self):
+        """
+        Devuelve la imagen a usar para este equipo.
+        PRIORIDAD: imagen del Tipo de Equipo.
+        (Si quieres permitir excepciones a futuro, usa self.imagen como fallback.)
+        """
+        # 1) Imagen del tipo
+        if self.tipo and self.tipo.imagen:
+            return self.tipo.imagen
+
+        # 2) (opcional) Excepción por equipo concreto:
+        # if self.imagen:
+        #     return self.imagen
+
+        return None
+
+    @property
+    def imagen_efectiva(self):
+        return self.get_imagen_efectiva()
+
+    @property
+    def imagen_efectiva_url(self):
+        img = self.get_imagen_efectiva()
+        return getattr(img, "url", "")
+
+
 
 # === NUEVO: catálogo de variables (coinciden con los name="min_..."/"max_..." del form) ===
 VARIABLES_AGUA_CHOICES = [
@@ -168,7 +196,7 @@ class AnalisisAgua(BaseModel):
     alcalinidad_carbonatos = models.FloatField(verbose_name="Alcalinidad por CARBONATOS (ppm de CaCO3)", null=True, blank=True)
     alcalinidad_bicarbonatos = models.FloatField(verbose_name="Alcalinidad por BICARBONATOS (ppm de CaCO3)", null=True, blank=True)
     alcalinidad_hidroxidos = models.FloatField(verbose_name="Alcalinidad por HIDROXIDOS (ppm de CaCO3)", null=True, blank=True)
-    dureza_total = models.FloatField(verbose_name="DUREZA TOTAL (ppm CaC03)", null=True, blank=True)
+    dureza_total = models.FloatField(verbose_name="DUREZA TOTAL (ppm CaCO3)", null=True, blank=True)
     hierro = models.FloatField(verbose_name="HIERRO (ppm Fe)", null=True, blank=True)
     oxigeno_disuelto = models.FloatField(verbose_name="OXIGENO DISUELTO (ppm CO2)", null=True, blank=True)
     sulfito = models.FloatField(verbose_name="SULFITO (ppm)", null=True, blank=True)

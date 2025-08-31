@@ -15,6 +15,6 @@ urlpatterns = [
     path('datos_historicos/',views.datos_historicos, name="datos_historicos"),
     path('planificacion/',views.planificacion, name="planificacion"),
     path('lista_cliente/',views.lista_cliente, name="lista_cliente"),
-    path('editar_cliente/<int:cliente_id>/', views.editar_cliente, name='create_editar_cliente'),
+    path('editar_cliente/<int:cliente_id>/', views.editar_cliente, name='editar_cliente'),
 
 ]
