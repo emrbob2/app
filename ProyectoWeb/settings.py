@@ -39,6 +39,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'ProyectoWebApp',
     'InfoClientes',
+    "IngresoDatos.apps.IngresoDatosConfig",
+
   
 ]
 
