@@ -178,3 +178,25 @@
     });
   }
 })();
+
+// === Vincular preview según el Tipo de Equipo (imagen proviene del admin) ===
+item.querySelectorAll(".tipo-equipo-select").forEach(sel => {
+  const img = item.querySelector("img[id^='preview_equipo_']");
+  const def = img?.getAttribute("data-default") || "";
+
+  function applyFromSelect() {
+    const opt = sel.selectedOptions && sel.selectedOptions[0];
+    const url = opt ? (opt.dataset.img || "") : "";
+    img.src = url || def; // usa la del admin o el ícono por defecto
+  }
+
+  // Al cambiar el tipo → actualizar preview
+  sel.addEventListener("change", applyFromSelect);
+
+  // Si el item es nuevo, forzar a default; si ya viene con selección, aplicar
+  if (resetValues) {
+    if (img) img.src = def;
+  } else {
+    applyFromSelect();
+  }
+});

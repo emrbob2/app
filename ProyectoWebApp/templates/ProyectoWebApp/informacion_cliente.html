@@ -262,22 +262,27 @@
                                 <div class="col-12 col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold">Tipo de Equipo*</label>
-                                    <select name="tipo_equipo[]" class="form-select custom-input">
-                                    <option value="" disabled selected>-- Seleccione Tipo de Equipo --</option>
-                                    {% for tipo in tipos_equipo %}
-                                        <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
-                                    {% endfor %}
-                                    </select>
-                                </div>
+                                        <select name="tipo_equipo[]" class="form-select custom-input tipo-equipo-select">
+                                        <option value="" disabled selected>-- Seleccione Tipo de Equipo --</option>
+                                        {% for tipo in tipos_equipo %}
+                                            <option value="{{ tipo.id }}"
+                                                    data-img="{% if tipo.imagen %}{{ tipo.imagen.url }}{% endif %}">
+                                            {{ tipo.nombre }}
+                                            </option>
+                                        {% endfor %}
+                                        </select>
 
+                                </div>
                                 <div class="mb-3">
-                                    <label class="form-label fw-semibold">Nombre del Equipo*</label>
-                                    <select name="equipo[]" class="form-select custom-input">
-                                    <option value="" disabled selected>-- Seleccione Equipo --</option>
-                                    {% for e in equipos %}
-                                        <option value="{{ e.nombre }}">{{ e.nombre }}</option>
-                                    {% endfor %}
-                                    </select>
+                                <label class="form-label fw-semibold">Nombre del Equipo*</label>
+                                <input
+                                    type="text"
+                                    name="equipo[]"
+                                    class="form-control custom-input"
+                                    placeholder="Ej: Caldero #1"
+                                    maxlength="150"
+                                    required
+                                >
                                 </div>
                                 </div>
                             </div>
