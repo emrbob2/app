@@ -178,6 +178,7 @@
             <div class="card shadow-lg border-1 rounded-3 tarjeta">
               <div class="card-header text-white text-center">Información de Contactos</div>
               <div class="card-body">
+
                 <div id="contactos-container">
                   {% if contactos %}
                     {% for c in contactos %}
@@ -202,8 +203,10 @@
                           <button type="button" class="btn btn-danger eliminar-contacto d-none ms-2">Eliminar contacto</button>
                         </div>
                       </div>
+                      <hr class="mt-2"/>
                     {% endfor %}
                   {% else %}
+                    <!-- fila vacía por defecto -->
                     <div class="row g-3 align-items-end contacto-item">
                       <div class="col-12 col-md-3">
                         <label class="form-label fw-semibold">Nombre</label>
@@ -227,6 +230,8 @@
                     </div>
                   {% endif %}
                 </div>
+
+
                 <div class="mb-3">
                   <button type="button" id="agregar-contacto" class="btn btn-secondary px-3">Agregar Contacto</button>
                 </div>

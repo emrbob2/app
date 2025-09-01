@@ -130,3 +130,15 @@ class AnalisisAguaDetalleAdmin(AuditAdminMixin, admin.ModelAdmin):
     list_display = ("equipo", "variable", "min_val", "max_val", "fecha_creacion", "fecha_actualizacion")
     list_filter = ("equipo", "variable")
     search_fields = ("equipo__nombre",)
+
+
+# InfoClientes/admin.py
+from django.contrib import admin
+from .models import Contacto
+
+@admin.register(Contacto)
+class ContactoAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "email", "telefono", "cargo", "cliente")
+    search_fields = ("nombre", "email", "telefono", "cargo", "cliente__nombre")
+    list_filter = ("cliente",)
+

@@ -239,3 +239,14 @@ class AnalisisAguaDetalle(BaseModel):
     def __str__(self):
         return f"{self.equipo} - {self.variable} ({self.fecha})"
 
+
+# InfoClientes/models.py
+class Contacto(models.Model):
+    cliente = models.ForeignKey(Clientes, on_delete=models.CASCADE, related_name="contactos")
+    nombre = models.CharField(max_length=150, blank=True)
+    cargo = models.CharField(max_length=150, blank=True)
+    telefono = models.CharField(max_length=50, blank=True)
+    email = models.EmailField(blank=True)
+
+    def __str__(self):
+        return f"{self.nombre} ({self.cliente.nombre})"
