@@ -3,6 +3,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from django.db.models.functions import Lower
 from django.core.paginator import Paginator
+from django.contrib import messages
+
 
 
 # IMPORTA TUS MODELOS (incluye AnalisisAguaDetalle)
@@ -176,8 +178,9 @@ def create_informacion_cliente(request):
         # === DEBUG (AÑADIDO) ===
         print(f"TOTAL detalles AnalisisAguaDetalle creados: {total_detalles}")
         print("=========================================================\n")
-        # =======================
+        # =======================        
 
+        messages.success(request, "El cliente ha sido creado correctamente.")
         return redirect('lista_cliente')
 
     # al final de create_informacion_cliente
@@ -251,7 +254,7 @@ def editar_cliente(request, cliente_id):
     cliente = get_object_or_404(Clientes, id=cliente_id)
 
     if request.method == "POST":
-        # Datos del cliente
+        # --- Datos del cliente ---
         cliente.nombre = request.POST.get("nombre_comercial", cliente.nombre).strip() or cliente.nombre
         cliente.ruc = request.POST.get("ruc", cliente.ruc).strip() or cliente.ruc
         cliente.ciudad = request.POST.get("ciudad", cliente.ciudad).strip() or cliente.ciudad
@@ -276,7 +279,7 @@ def editar_cliente(request, cliente_id):
 
         cliente.save()
 
-        # Reemplazar equipos + análisis (simplificado: borrar y recrear)
+        # --- Reemplazar equipos + análisis (borrado y recreado) ---
         cliente.equipo_set.all().delete()
 
         equipos = request.POST.getlist("equipo[]")
@@ -308,7 +311,6 @@ def editar_cliente(request, cliente_id):
                 imagen=imagen_eq or None
             )
 
-            # análisis asociados
             for var in variables_agua:
                 min_val = request.POST.get(f"min_{var}_{idx}", "")
                 max_val = request.POST.get(f"max_{var}_{idx}", "")
@@ -320,9 +322,11 @@ def editar_cliente(request, cliente_id):
                         max_val=max_val or None
                     )
 
-        return redirect("/informacion_cliente/")
+        # 👇 SIEMPRE se ejecuta (haya o no equipos)
+        messages.success(request, "El cliente ha sido actualizado correctamente.")
+        return redirect('lista_cliente')
 
-    # GET → Renderizar formulario con datos actuales
+    # GET
     context = {
         "cliente": cliente,
         "provincias": Provincia.objects.all().order_by("nombre"),
