@@ -179,32 +179,31 @@
               <div class="card-header text-white text-center">Información de Contactos</div>
               <div class="card-body">
                 <div id="contactos-container">
-                  {% if cliente.contacto_set.all %}
-                    {% for c in cliente.contacto_set.all %}
-                    <div class="row g-3 align-items-end contacto-item">
-                      <div class="col-12 col-md-3">
-                        <label class="form-label fw-semibold">Nombre</label>
-                        <input type="text" name="nombre[]" class="form-control mb-1" value="{{ c.nombre }}">
+                  {% if contactos %}
+                    {% for c in contactos %}
+                      <div class="row g-3 align-items-end contacto-item">
+                        <div class="col-12 col-md-3">
+                          <label class="form-label fw-semibold">Nombre</label>
+                          <input type="text" name="nombre[]" class="form-control mb-1" value="{{ c.nombre }}">
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label fw-semibold">Cargo</label>
+                          <input type="text" name="cargo[]" class="form-control mb-1" value="{{ c.cargo }}">
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label fw-semibold">Teléfono</label>
+                          <input type="text" name="telefono[]" class="form-control mb-1" value="{{ c.telefono }}">
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label fw-semibold">Email</label>
+                          <input type="email" name="email_contacto[]" class="form-control mb-1" value="{{ c.email }}">
+                        </div>
+                        <div class="col-12 mt-2">
+                          <button type="button" class="btn btn-danger eliminar-contacto d-none ms-2">Eliminar contacto</button>
+                        </div>
                       </div>
-                      <div class="col-12 col-md-3">
-                        <label class="form-label fw-semibold">Cargo</label>
-                        <input type="text" name="cargo[]" class="form-control mb-1" value="{{ c.cargo }}">
-                      </div>
-                      <div class="col-12 col-md-3">
-                        <label class="form-label fw-semibold">Teléfono</label>
-                        <input type="text" name="telefono[]" class="form-control mb-1" value="{{ c.telefono }}">
-                      </div>
-                      <div class="col-12 col-md-3">
-                        <label class="form-label fw-semibold">Email</label>
-                        <input type="email" name="email_contacto[]" class="form-control mb-1" value="{{ c.email }}">
-                      </div>
-                      <div class="col-12 mt-2">
-                        <button type="button" class="btn btn-danger eliminar-contacto d-none ms-2">Eliminar contacto</button>
-                      </div>
-                    </div>
                     {% endfor %}
                   {% else %}
-                    <!-- al menos uno vacío si no hay contactos -->
                     <div class="row g-3 align-items-end contacto-item">
                       <div class="col-12 col-md-3">
                         <label class="form-label fw-semibold">Nombre</label>
@@ -228,7 +227,6 @@
                     </div>
                   {% endif %}
                 </div>
-
                 <div class="mb-3">
                   <button type="button" id="agregar-contacto" class="btn btn-secondary px-3">Agregar Contacto</button>
                 </div>
@@ -244,21 +242,24 @@
           <!-- ====== FIELDSET 3: EQUIPOS (misma estructura + datos) ====== -->
           <fieldset>
             <div class="card shadow-lg border-1 rounded-3 tarjeta">
-              <div class="card-header text-white text-center">Agregar Equipos</div>
+              <div class="card-header text-white text-center">Agregar/Editar Equipos</div>
+
               <div class="card-body">
+                <!-- Contenedor ÚNICO -->
                 <div id="equipos-container">
-                  {% for equipo in cliente.equipo_set.all %}
+                  {% for e in equipos_ctx %}
                   <div class="equipo-item border rounded p-3 mb-4 shadow-sm">
                     <div class="row g-2 align-items-start">
                       <div class="col-12 col-md-6 d-flex justify-content-center">
                         <aside class="text-center">
                           <img id="preview_equipo_{{ forloop.counter }}"
-                               src="{% if equipo.imagen_efectiva_url %}{{ equipo.imagen_efectiva_url }}{% else %}{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}{% endif %}"
-                               data-default="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}"
-                               alt="Imagen Equipo" width="175" height="175" class="mb-2">
+                              src="{% if e.obj.imagen_efectiva_url %}{{ e.obj.imagen_efectiva_url }}{% else %}{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}{% endif %}"
+                              data-default="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}"
+                              alt="Imagen Equipo" width="175" height="175" class="mb-2">
                           <small class="text-muted d-block">Imagen según tipo de equipo</small>
                         </aside>
                       </div>
+
                       <div class="col-12 col-md-6">
                         <div class="mb-3">
                           <label class="form-label fw-semibold">Tipo de Equipo*</label>
@@ -267,35 +268,45 @@
                             {% for tipo in tipos_equipo %}
                               <option value="{{ tipo.id }}"
                                       data-img="{% if tipo.imagen %}{{ tipo.imagen.url }}{% endif %}"
-                                      {% if equipo.tipo and equipo.tipo.id == tipo.id %}selected{% endif %}>
+                                      {% if e.obj.tipo and e.obj.tipo.id == tipo.id %}selected{% endif %}>
                                 {{ tipo.nombre }}
                               </option>
                             {% endfor %}
                           </select>
                         </div>
+
                         <div class="mb-3">
                           <label class="form-label fw-semibold">Nombre del Equipo*</label>
                           <input type="text" name="equipo[]" class="form-control custom-input"
-                                 placeholder="Ej: Caldero #1" maxlength="150" required
-                                 value="{{ equipo.nombre }}">
+                                placeholder="Ej: Caldero #1" maxlength="150" required
+                                value="{{ e.obj.nombre }}">
                         </div>
                       </div>
                     </div>
 
+                    <!-- Análisis de Agua (TODAS las variables) -->
                     <div class="card-header text-white text-center bg-secondary mt-3">Análisis de Agua</div>
                     <table class="table table-bordered align-middle">
                       <thead class="table-light">
                         <tr><th>Variable</th><th>Valor Mínimo</th><th>Valor Máximo</th></tr>
                       </thead>
                       <tbody>
-                        {% for analisis in equipo.analisis.all %}
-                          <tr>
-                            <td>{{ analisis.variable }}</td>
-                            <td><input type="text" name="min_{{ analisis.variable }}_{{ forloop.parentloop.counter }}"
-                                       class="form-control" value="{{ analisis.min_val }}"></td>
-                            <td><input type="text" name="max_{{ analisis.variable }}_{{ forloop.parentloop.counter }}"
-                                       class="form-control" value="{{ analisis.max_val }}"></td>
-                          </tr>
+                        {% for row in e.analisis %}
+                        <tr>
+                          <td>{{ row.label }}</td>
+                          <td>
+                            <input type="text"
+                                  name="min_{{ row.var }}_{{ e.idx }}"
+                                  class="form-control"
+                                  value="{{ row.min|default_if_none:'' }}">
+                          </td>
+                          <td>
+                            <input type="text"
+                                  name="max_{{ row.var }}_{{ e.idx }}"
+                                  class="form-control"
+                                  value="{{ row.max|default_if_none:'' }}">
+                          </td>
+                        </tr>
                         {% endfor %}
                       </tbody>
                     </table>
@@ -307,7 +318,7 @@
                   {% endfor %}
                 </div>
 
-                <!-- Botón Agregar + plantilla (misma que informacion_cliente) -->
+                <!-- Botón Agregar y plantilla (FUERA del loop) -->
                 <div class="mb-3">
                   <button type="button" id="agregar-equipo" class="btn btn-secondary px-3">Agregar Equipo</button>
                 </div>
@@ -318,9 +329,9 @@
                       <div class="col-12 col-md-6 d-flex justify-content-center">
                         <aside class="text-center">
                           <img id="preview_equipo_1"
-                               src="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}"
-                               data-default="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}"
-                               alt="Imagen Equipo" width="175" height="175" class="mb-2">
+                              src="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}"
+                              data-default="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}"
+                              alt="Imagen Equipo" width="175" height="175" class="mb-2">
                           <small class="text-muted d-block">Imagen según tipo de equipo</small>
                         </aside>
                       </div>
@@ -339,7 +350,7 @@
                         <div class="mb-3">
                           <label class="form-label fw-semibold">Nombre del Equipo*</label>
                           <input type="text" name="equipo[]" class="form-control custom-input"
-                                 placeholder="Ej: Caldero #1" maxlength="150" required>
+                                placeholder="Ej: Caldero #1" maxlength="150" required>
                         </div>
                       </div>
                     </div>
@@ -359,13 +370,13 @@
                 </template>
               </div>
 
-              <!-- Footer igual que create -->
               <div class="card-footer text-end">
                 <input type="button" class="previous action-button-previous btn btn-secondary px-4" value="Previous"/>
                 <button type="submit" id="btn-guardar" class="btn btn-primary px-4" formnovalidate>Guardar</button>
               </div>
             </div>
           </fieldset>
+
         </form>
       </div>
     </div>
