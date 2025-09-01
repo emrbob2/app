@@ -248,7 +248,7 @@ def planificacion(request):
     return render(request, "ProyectoWebApp/planificacion.html")
 
 
-def lista_cliente(request):
+def _clientes_list_context(request):
     q = request.GET.get('q', '').strip()
 
     qs = (Clientes.objects
@@ -274,11 +274,12 @@ def lista_cliente(request):
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
-    return render(request, "ProyectoWebApp/lista_cliente.html", {
+    # 👇 DEVUELVE DICCIONARIO (NO render)
+    return {
         "clientes": page_obj,
         "page_obj": page_obj,
         "q": q,
-    })
+    }
 
 
 def obtener_analisis_variable(equipo_id, variable):
@@ -489,3 +490,11 @@ def editar_cliente(request, cliente_id):
         "contactos": contactos,
     }
     return render(request, "ProyectoWebApp/editar_cliente.html", context)
+
+def lista_cliente(request):
+    ctx = _clientes_list_context(request)
+    return render(request, "ProyectoWebApp/lista_cliente.html", ctx)
+
+def ingreso_datos(request):
+    ctx = _clientes_list_context(request)
+    return render(request, "ProyectoWebApp/ingreso_datos.html", ctx)
