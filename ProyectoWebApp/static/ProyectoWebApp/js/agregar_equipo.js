@@ -17,7 +17,7 @@
     "nitritos","turbidez","transporte_dureza","transporte_silice"
   ];
 
-  // === 1b) Etiquetas visibles (como pediste) ===
+  // === 1b) Etiquetas visibles ===
   const LABELS = {
     alcalinidad_p: "Alcalinidad P, FENOFTALEINA (ppm de CaCO3)",
     alcalinidad_m: "Alcalinidad M, TOTAL (ppm de CaCO3)",
@@ -57,29 +57,25 @@
       el.id = el.id.replace(/_\d+$/, "_" + index);
     });
 
-    // Names con sufijo _N (incluye min_/max_ y los file inputs si llevan sufijo)
+    // Names con sufijo _N
     item.querySelectorAll("[name]").forEach(el => {
       el.name = el.name.replace(/_\d+$/, "_" + index);
     });
 
-    // Limpiar inputs SOLO si es un equipo recién creado
+    // Limpiar inputs SOLO si es nuevo
     if (resetValues) {
       item.querySelectorAll("input[type='text'], input[type='number']").forEach(el => {
         el.value = "";
       });
-      // Deja selects en su opción por defecto
       item.querySelectorAll("select").forEach(s => (s.selectedIndex = 0));
     }
 
-    // Reatacha preview de imagen
+    // --- Imagen por archivo (fallback, lo mantienes) ---
     const file = item.querySelector("input[type='file']");
-    const img = item.querySelector("img[id^='preview_equipo_']");
+    const img  = item.querySelector("img[id^='preview_equipo_']");
     const trigger = item.querySelector("aside a[href='#']");
     if (trigger && file) {
-      trigger.onclick = (e) => {
-        e.preventDefault();
-        file.click();
-      };
+      trigger.onclick = (e) => { e.preventDefault(); file.click(); };
     }
     if (file && img) {
       if (resetValues) {
@@ -96,20 +92,42 @@
         }
       };
     }
+
+    // --- Imagen automática según Tipo de Equipo (desde admin) ---
+    item.querySelectorAll(".tipo-equipo-select").forEach(sel => {
+      if (!img) return; // seguridad
+      const def = img.getAttribute("data-default") || "";
+
+      function applyFromSelect() {
+        const opt = sel.selectedOptions && sel.selectedOptions[0];
+        const url = opt ? (opt.dataset.img || "") : "";
+        img.src = url || def; // usa imagen del admin o el ícono por defecto
+      }
+
+      // Sobrescribe handler al reindexar
+      sel.onchange = applyFromSelect;
+
+      // Si el item es nuevo, queda en default; si ya tenía selección, aplicamos
+      if (resetValues) {
+        img.src = def;
+      } else {
+        applyFromSelect();
+      }
+    });
   }
 
   function ensureTablaAnalisis(item, index) {
     const tbody = item.querySelector("table tbody");
     if (!tbody) return;
 
-    // Si ya tiene filas (clonado), solo actualizar sufijo _N
+    // Si ya tiene filas, solo actualizar sufijo _N
     if (tbody.querySelector("tr")) {
       tbody.querySelectorAll("input[name]").forEach(input => {
         input.name = input.name.replace(/_\d+$/, "_" + index);
       });
       return;
     }
-    // Crear filas desde VARIABLES con las etiquetas nuevas
+    // Crear filas desde VARIABLES con labels
     VARIABLES.forEach(varName => {
       const label = LABELS[varName] || varName.replace(/_/g, ' ').toUpperCase();
       const tr = document.createElement("tr");
@@ -125,7 +143,6 @@
   function reindexAll() {
     const items = contenedor.querySelectorAll(".equipo-item");
     items.forEach((item, i) => {
-      // IMPORTANTE: NO resetear valores al reindexar después de eliminar
       reindexEquipoItem(item, i + 1, false);
       ensureTablaAnalisis(item, i + 1);
       wireEliminar(item);
@@ -137,25 +154,29 @@
     if (!btn) return;
     btn.onclick = () => {
       item.remove();
-      reindexAll(); // reindexa sin borrar valores de las demás tarjetas
+      reindexAll();
     };
   }
 
-  // === 3) Inicialización (robusta) ===
-  function initOnce() {
-    if (getEquipoCount() === 0 && TEMPLATE_HTML) {
-      const wrapper = document.createElement("div");
-      wrapper.innerHTML = TEMPLATE_HTML.trim();
-      const nuevo = wrapper.firstElementChild;
-      contenedor.appendChild(nuevo);
+  // === 3) Inicialización ===
+function initOnce() {
+  const count = getEquipoCount();
+  if (count === 0 && TEMPLATE_HTML) {
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = TEMPLATE_HTML.trim();
+    const nuevo = wrapper.firstElementChild;
+    contenedor.appendChild(nuevo);
 
-      reindexEquipoItem(nuevo, 1, true); // es nuevo -> limpia valores
-      ensureTablaAnalisis(nuevo, 1);
-      wireEliminar(nuevo);
-    }
+    reindexEquipoItem(nuevo, 1, true); // es nuevo -> limpia valores
+    ensureTablaAnalisis(nuevo, 1);
+    wireEliminar(nuevo);
+  } else {
+    // 👇 Hay ítems renderizados (por ejemplo en editar_cliente) -> enchufar handlers y previews
+    reindexAll();
   }
+}
 
-  // Ejecuta init ahora y también al DOMContentLoaded (por si el script carga antes/después)
+
   initOnce();
   window.addEventListener("DOMContentLoaded", initOnce);
 
@@ -178,25 +199,3 @@
     });
   }
 })();
-
-// === Vincular preview según el Tipo de Equipo (imagen proviene del admin) ===
-item.querySelectorAll(".tipo-equipo-select").forEach(sel => {
-  const img = item.querySelector("img[id^='preview_equipo_']");
-  const def = img?.getAttribute("data-default") || "";
-
-  function applyFromSelect() {
-    const opt = sel.selectedOptions && sel.selectedOptions[0];
-    const url = opt ? (opt.dataset.img || "") : "";
-    img.src = url || def; // usa la del admin o el ícono por defecto
-  }
-
-  // Al cambiar el tipo → actualizar preview
-  sel.addEventListener("change", applyFromSelect);
-
-  // Si el item es nuevo, forzar a default; si ya viene con selección, aplicar
-  if (resetValues) {
-    if (img) img.src = def;
-  } else {
-    applyFromSelect();
-  }
-});

@@ -177,29 +177,27 @@
                 <div class="equipo-item border rounded p-3 mb-4 shadow-sm">
                   <div class="row g-2 align-items-start">
                     <div class="col-12 col-md-6 d-flex justify-content-center">
-                      <aside>
-                        <a href="#" onclick="document.getElementById('imagen_equipo_{{ forloop.counter }}').click(); return false;" class="d-flex flex-column align-items-center text-decoration-none">
-                          <img id="preview_equipo_{{ forloop.counter }}"
-                               src="{% if equipo.imagen %}{{ equipo.imagen.url }}{% elif equipo.imagen_efectiva_url %}{{ equipo.imagen_efectiva_url }}{% else %}{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}{% endif %}"
-                               alt="Imagen Equipo" width="175" height="175" class="mb-2">
-                          <span>Subir imagen</span>
-                        </a>
-                        <input type="file" id="imagen_equipo_{{ forloop.counter }}" name="imagen_equipo[]" class="d-none" accept="image/*">
+                      <aside class="text-center">
+                        <img id="preview_equipo_{{ forloop.counter }}"
+                            src="{% if equipo.imagen_efectiva_url %}{{ equipo.imagen_efectiva_url }}{% else %}{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}{% endif %}"
+                            data-default="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}"
+                            alt="Imagen Equipo" width="175" height="175" class="mb-2">
+                        <small class="text-muted d-block">Imagen según tipo de equipo</small>
                       </aside>
                     </div>
-
                     <div class="col-12 col-md-6">
                       <div class="mb-3">
                         <label class="form-label fw-semibold">Nombre Equipo*</label>
                         <input type="text" name="equipo[]" class="form-control" value="{{ equipo.nombre }}">
                       </div>
-
                       <div class="mb-3">
                         <label class="form-label fw-semibold">Tipo Equipo*</label>
-                        <select name="tipo_equipo[]" class="form-select">
+                        <select name="tipo_equipo[]" class="form-select tipo-equipo-select">
                           <option value="">-- Selecciona tipo --</option>
                           {% for te in tipos_equipo %}
-                            <option value="{{ te.id }}" {% if equipo.tipo and equipo.tipo.id == te.id %}selected{% endif %}>
+                            <option value="{{ te.id }}"
+                                    data-img="{% if te.imagen %}{{ te.imagen.url }}{% endif %}"
+                                    {% if equipo.tipo and equipo.tipo.id == te.id %}selected{% endif %}>
                               {{ te.nombre }}
                             </option>
                           {% endfor %}
@@ -261,5 +259,26 @@
 <script src="{% static 'ProyectoWebApp/js/agregar_contacto.js' %}"></script>
 <script src="{% static 'ProyectoWebApp/js/agregar_equipo.js' %}"></script>
 <script src="{% static 'ProyectoWebApp/js/reemplazar_imagen.js' %}"></script>
+
+<script>
+  (function () {
+    document.querySelectorAll('.equipo-item').forEach(function (item) {
+      const img = item.querySelector("img[id^='preview_equipo_']");
+      const def = img ? (img.getAttribute('data-default') || '') : '';
+      const sel = item.querySelector('.tipo-equipo-select');
+      if (!img || !sel) return;
+
+      function applyFromSelect() {
+        const opt = sel.selectedOptions && sel.selectedOptions[0];
+        const url = opt ? (opt.dataset.img || '') : '';
+        img.src = url || def;
+      }
+      // Inicial y on-change
+      applyFromSelect();
+      sel.addEventListener('change', applyFromSelect);
+    });
+  })();
+</script>
+
 
 {% endblock %}
