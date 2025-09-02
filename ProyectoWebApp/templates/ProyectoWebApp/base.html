@@ -5,13 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home</title>
 
-    {%load static %}
+    {% load static %}
 
     <!-- Bootstrap -->
     <link href="{% static 'ProyectoWebApp/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
-
-    
-    <!-- Bootstrap CSS local -->
 
     <!-- CSS personalizado boddy-->
     <link href="{% static 'ProyectoWebApp/css/gestion-body.css' %}" rel="stylesheet">
@@ -52,7 +49,7 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link flex-column align-items-center text-center {% if request.resolver_match.url_name == 'ingreso_datos' %}active{% endif %}" href="{% url 'ingreso_datos' %}">
+                                <a class="nav-link flex-column align-items-center text-center {% if request.resolver_match.namespace == 'IngresoDatos' or request.resolver_match.url_name == 'ingreso_datos' %}active{% endif %}" href="{% url 'IngresoDatos:ingreso_datos' %}">
                                     <img src="{% static 'ProyectoWebApp/vendor/icons/input.svg'%}" alt="Ingreso" width="16" height="16" class="me-2">
                                     <span>Ingreso de datos</span>
                                 </a>
@@ -84,12 +81,8 @@
         <!--Fin Header--> 
 
         <!--contenido que se va a cambiar--> 
+        {% block content %}{% endblock %}
 
-        {% block content %}
-
-        {% endblock %}
-
-        
         <footer>
              <p>© 2025 AQUAPROOF - Todos los derechos reservados</p>
              <p>
@@ -103,6 +96,4 @@
 
     </div>
 </body>
-
-
 </html>

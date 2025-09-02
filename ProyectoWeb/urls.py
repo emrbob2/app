@@ -22,10 +22,19 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    #path('ProyectoWebApp/', include('ProyectoWebApp.urls')),
+
+    # App principal en la raíz
     path('', include('ProyectoWebApp.urls')),
+
+    # App IngresoDatos bajo /ingreso_datos/
+    path('ingreso_datos/', include('IngresoDatos.urls')),
+    
 ]
 
 # 👇 Esto sirve archivos de MEDIA_URL solo en modo DEBUG
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
+
+

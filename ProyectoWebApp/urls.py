@@ -10,7 +10,7 @@ urlpatterns = [
     path('informacion_cliente/new/', views.create_informacion_cliente, name='create_informacion_cliente'),
 
     # Otras páginas
-    path('ingreso_datos/', views.ingreso_datos, name="ingreso_datos"),
+    #path('ingreso_datos/', views.ingreso_datos, name="ingreso_datos"),
     path('generacion_reportes/', views.generacion_reportes, name="generacion_reportes"),
     path('datos_historicos/', views.datos_historicos, name="datos_historicos"),
     path('planificacion/', views.planificacion, name="planificacion"),

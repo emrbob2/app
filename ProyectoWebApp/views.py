@@ -494,7 +494,3 @@ def editar_cliente(request, cliente_id):
 def lista_cliente(request):
     ctx = _clientes_list_context(request)
     return render(request, "ProyectoWebApp/lista_cliente.html", ctx)
-
-def ingreso_datos(request):
-    ctx = _clientes_list_context(request)
-    return render(request, "ProyectoWebApp/ingreso_datos.html", ctx)
