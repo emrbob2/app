@@ -8,3 +8,5 @@ urlpatterns = [
     path("lista/", views.lista_cliente, name="lista_cliente"),     # /ingreso_datos/lista/
     path("ver/<int:cliente_id>/", views.ver_datos, name="ver_datos"),  # /ingreso_datos/ver/ID/
 ]
+
+
