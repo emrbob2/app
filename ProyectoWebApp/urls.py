@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, include   # <-- IMPORTA include
 from ProyectoWebApp import views
 
 urlpatterns = [
@@ -18,4 +18,7 @@ urlpatterns = [
     # Lista + editar
     path('lista_cliente/', views.lista_cliente, name="lista_cliente"),
     path('editar_cliente/<int:cliente_id>/', views.editar_cliente, name='editar_cliente'),
+
+    path("ingreso_datos/", include(("IngresoDatos.urls", "IngresoDatos"), namespace="IngresoDatos")),
+
 ]
