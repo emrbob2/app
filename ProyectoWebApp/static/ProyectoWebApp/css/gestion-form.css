@@ -66,3 +66,13 @@
 #contactos-container .eliminar-contacto { margin-top: .5rem; }
 #agregar-contacto { margin-top: .75rem; }
 
+/* Tabla más compacta en Análisis de Agua */
+.analisis-tabla th,
+.analisis-tabla td {
+  padding: .35rem .5rem;     /* menos espacio interno */
+}
+
+.analisis-tabla input.form-control {
+  padding: .25rem .5rem;     /* input más compacto */
+  height: 2.1rem;            /* opcional: más bajito */
+}

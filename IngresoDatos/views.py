@@ -4,11 +4,12 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.db.models.functions import Lower
 from django.utils import timezone
-
 from InfoClientes.models import (
     Clientes,
     Equipo,
+    AnalisisAgua,
     AnalisisAguaDetalle,
+    TipoEquipo, TipoMuestra,
 )
 
 # ------------------------------
@@ -100,5 +101,9 @@ def ver_datos(request, cliente_id):
         "contactos": contactos,
         "equipos_payload": equipos_payload,
         "hoy": timezone.localdate(),
+        "tipos_equipo": TipoEquipo.objects.all().order_by("nombre"),  # ⬅️ AÑADIDO
+        "tipos_muestra": TipoMuestra.objects.order_by("nombre"),
+
     }
     return render(request, "IngresoDatos/ver_datos.html", ctx)
+

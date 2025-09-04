@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Provincia, Ciudad, Zona, TipoCliente, Clientes, Equipo, AnalisisAgua, SectorIndustrial, TipoEquipo, AnalisisAguaDetalle
+from .models import TipoMuestra, Provincia, Ciudad, Zona, TipoCliente, Clientes, Equipo, AnalisisAgua, SectorIndustrial, TipoEquipo, AnalisisAguaDetalle
 
 
 # ------------------------
@@ -142,3 +142,7 @@ class ContactoAdmin(admin.ModelAdmin):
     search_fields = ("nombre", "email", "telefono", "cargo", "cliente__nombre")
     list_filter = ("cliente",)
 
+@admin.register(TipoMuestra)
+class TipoMuestraAdmin(admin.ModelAdmin):
+    list_display = ("nombre",)
+    search_fields = ("nombre",)

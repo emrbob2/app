@@ -112,28 +112,24 @@
                       </button>
                     </div>
                     <!-- NUEVO: fila con 2 selects -->
-                    <div class="row g-3 mb-3">
-                      <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">Tipo de equipo</label>
-                        <select name="tipo_equipo_1" class="form-select js-indexed">
-                          <option value="" disabled selected>-- Seleccione Tipo de Equipo --</option>
-                          {% for t in tipos_equipo %}
-                            <option value="{{ t.id }}">{{ t.nombre }}</option>
-                          {% endfor %}
-                        </select>
+                      <div class="row g-2 mb-3">
+                        <div class="col-12 col-md-6">
+                          <label class="form-label fw-semibold">Tipo de equipo</label>
+                          <select name="tipo_equipo_global" class="form-select">
+                            {% for t in tipos_equipo %}
+                              <option value="{{ t.id }}">{{ t.nombre }}</option>
+                            {% endfor %}
+                          </select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <label class="form-label fw-semibold">Tipo de muestra</label>
+                          <select name="tipo_muestra_global" class="form-select">
+                            {% for tm in tipos_muestra %}
+                              <option value="{{ tm.id }}">{{ tm.nombre }}</option>
+                            {% endfor %}
+                          </select>
+                        </div>
                       </div>
-                      <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">Tipo Muestra</label>
-                        <select name="tipo_muestra_1" class="form-select js-indexed">
-                          <option value="" disabled selected>-- Seleccione Tipo de Muestra --</option>
-                          <option value="entrada">Entrada</option>
-                          <option value="salida">Salida</option>
-                          <option value="purga">Purga</option>
-                          <option value="otra">Otra</option>
-                        </select>
-                      </div>
-                    </div>
-
                     <table class="table table-bordered align-middle mb-0">
                       <thead class="table-light">
                         <tr>
