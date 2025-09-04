@@ -1,6 +1,9 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import TipoMuestra, Provincia, Ciudad, Zona, TipoCliente, Clientes, Equipo, AnalisisAgua, SectorIndustrial, TipoEquipo, AnalisisAguaDetalle
+from .models import (
+    TipoMuestra, Provincia, Ciudad, Zona, TipoCliente, Clientes, Equipo,
+    AnalisisAgua, SectorIndustrial, TipoEquipo, AnalisisAguaDetalle, Contacto
+)
 
 
 # ------------------------
@@ -93,6 +96,7 @@ class EquipoAdmin(AuditAdminMixin, admin.ModelAdmin):
     list_filter = ('cliente',)
     search_fields = ('nombre', 'tipo__nombre', 'cliente__nombre')
     readonly_fields = ('slug',)
+    autocomplete_fields = ('cliente', 'tipo')
 
     def imagen_preview(self, obj):
         # 1) Mostrar imagen propia del equipo, si existe
@@ -133,8 +137,6 @@ class AnalisisAguaDetalleAdmin(AuditAdminMixin, admin.ModelAdmin):
 
 
 # InfoClientes/admin.py
-from django.contrib import admin
-from .models import Contacto
 
 @admin.register(Contacto)
 class ContactoAdmin(admin.ModelAdmin):

@@ -27,8 +27,8 @@ urlpatterns = [
     path('', include('ProyectoWebApp.urls')),
 
     # App IngresoDatos bajo /ingreso_datos/
-    path('ingreso_datos/', include('IngresoDatos.urls')),
-    
+    path('ingreso_datos/', include(('IngresoDatos.urls', 'IngresoDatos'), namespace='IngresoDatos')),
+
 ]
 
 # 👇 Esto sirve archivos de MEDIA_URL solo en modo DEBUG
