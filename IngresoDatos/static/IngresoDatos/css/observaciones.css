@@ -1,0 +1,4 @@
+#observaciones .card-body .fw-semibold { line-height: 1; }
+#observaciones .card-body .small { line-height: 1; }
+#observaciones .btn-link { text-decoration: none; }
+#observaciones .btn-link:hover { text-decoration: underline; }

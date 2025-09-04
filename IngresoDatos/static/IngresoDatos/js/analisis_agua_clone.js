@@ -1,4 +1,4 @@
-// Clonado de “Análisis de Agua” (agregar/eliminar y reindexar)
+// Clonado de “Análisis de Agua” (agregar/eliminar y reindexar) + IDs/labels accesibles
 (function(){
   const cont   = document.getElementById('analisis-container');
   const tpl    = document.getElementById('tpl-analisis');
@@ -46,6 +46,36 @@
     `).join('');
   }
 
+  // === Helpers para asociar label <-> select
+  function findLabelForSelect(selectEl) {
+    if (!selectEl) return null;
+    // 1) Si el select está envuelto por <label>...</label>
+    const wrap = selectEl.closest('label');
+    if (wrap) return wrap;
+    // 2) Si el label es el hermano anterior
+    const prev = selectEl.previousElementSibling;
+    if (prev && prev.tagName === 'LABEL') return prev;
+    // 3) Buscar dentro del mismo "col" el primer label
+    const col = selectEl.closest('.col-12, .col-md-6, .col');
+    if (col) {
+      const lbl = col.querySelector('label');
+      if (lbl) return lbl;
+    }
+    return null;
+  }
+
+  function setIdAndFor(selectEl, baseId) {
+    if (!selectEl) return;
+    // Si ya tiene id correcto, no tocar
+    if (!selectEl.id || !selectEl.id.startsWith(baseId)) {
+      selectEl.id = baseId;
+    }
+    const lbl = findLabelForSelect(selectEl);
+    if (lbl && lbl.tagName === 'LABEL' && lbl.htmlFor !== selectEl.id) {
+      lbl.setAttribute('for', selectEl.id);
+    }
+  }
+
   // Reindexa TODOS los controles de un análisis
   function reindexAll(){
     const items = cont.querySelectorAll('.analisis-item');
@@ -62,32 +92,49 @@
         inp.name = inp.name.replace(/_(\d+)$/, `_${idx}`);
       });
 
-      // Reindexa selects (marcados con .js-indexed)
-      item.querySelectorAll('.js-indexed[name]').forEach(ctrl => {
-        ctrl.name = ctrl.name.replace(/_(\d+)$/, `_${idx}`);
-      });
+      // Reindexa selects de tipo_equipo y tipo_muestra (por name)
+      const selTipoEq = item.querySelector('select[name^="tipo_equipo_"], select[name="tipo_equipo_global"]');
+      const selTM     = item.querySelector('select[name^="tipo_muestra_"], select[name="tipo_muestra_global"]');
+
+      if (selTipoEq) {
+        selTipoEq.name = `tipo_equipo_${idx}`;
+        setIdAndFor(selTipoEq, `tipo_equipo_${idx}`);
+      }
+      if (selTM) {
+        selTM.name = `tipo_muestra_${idx}`;
+        setIdAndFor(selTM, `tipo_muestra_${idx}`);
+      }
     });
   }
 
   // Agrega un análisis
   function addAnalisis(){
     const wrap = document.createElement('div');
+    // Importante: usar content.cloneNode si tu template es <template>; aquí mantenemos tu innerHTML actual
     wrap.innerHTML = tpl.innerHTML.trim();
     const item = wrap.firstElementChild;
 
     const nextIdx = cont.querySelectorAll('.analisis-item').length + 1;
     item.dataset.idx = String(nextIdx);
-    item.querySelector('.analisis-idx').textContent = nextIdx;
+    const badge = item.querySelector('.analisis-idx');
+    if (badge) badge.textContent = nextIdx;
 
     // Pinta filas
     const tbody = item.querySelector('tbody');
-    tbody.innerHTML = rowsHtml(nextIdx);
+    if (tbody) tbody.innerHTML = rowsHtml(nextIdx);
 
-    // Nombres de los 2 selects
-    const selTipoEq = item.querySelector('select[name^="tipo_equipo_"]');
-    const selTM     = item.querySelector('select[name^="tipo_muestra_"]');
-    if (selTipoEq) selTipoEq.name = `tipo_equipo_${nextIdx}`;
-    if (selTM)     selTM.name     = `tipo_muestra_${nextIdx}`;
+    // Nombres + IDs + labels de los 2 selects (robusto con varios templates)
+    const selTipoEq = item.querySelector('select[name^="tipo_equipo_"], select[name="tipo_equipo_global"]');
+    const selTM     = item.querySelector('select[name^="tipo_muestra_"], select[name="tipo_muestra_global"]');
+
+    if (selTipoEq) {
+      selTipoEq.name = `tipo_equipo_${nextIdx}`;
+      setIdAndFor(selTipoEq, `tipo_equipo_${nextIdx}`);
+    }
+    if (selTM) {
+      selTM.name = `tipo_muestra_${nextIdx}`;
+      setIdAndFor(selTM, `tipo_muestra_${nextIdx}`);
+    }
 
     // Eliminar
     const btnDel = item.querySelector('.btn-del-analisis');
