@@ -1,6 +1,5 @@
 from itertools import zip_longest
 from collections import defaultdict
-
 from django.apps import apps
 from django.contrib import messages
 from django.core.paginator import Paginator
@@ -233,7 +232,8 @@ def create_informacion_cliente(request):
 
 
 def ingreso_datos(request):
-    return render(request, "ProyectoWebApp/ingreso_datos.html")
+    return render(request, "IngresoDatos/ingreso_datos.html")
+
 
 
 def generacion_reportes(request):
@@ -241,7 +241,7 @@ def generacion_reportes(request):
 
 
 def datos_historicos(request):
-    return render(request, "ProyectoWebApp/datos_historicos.html")
+    return redirect('DatosHistoricos:datos_historicos')
 
 
 def planificacion(request):

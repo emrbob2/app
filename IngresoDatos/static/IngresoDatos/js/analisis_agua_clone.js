@@ -6,32 +6,32 @@
   if (!cont || !tpl || !btnAdd) return;
 
   // === Catálogo de variables (columna "Datos" de una sola caja) ===
-  const LABELS = {
-    alcalinidad_p: "Alcalinidad P, FENOFTALEINA (ppm de CaCO3)",
-    alcalinidad_m: "Alcalinidad M, TOTAL (ppm de CaCO3)",
-    alcalinidad_carbonatos: "Alcalinidad por CARBONATOS (ppm de CaCO3)",
-    alcalinidad_bicarbonatos: "Alcalinidad por BICARBONATOS (ppm de CaCO3)",
-    alcalinidad_hidroxidos: "Alcalinidad por HIDRÓXIDOS (ppm de CaCO3)",
-    dureza_total: "DUREZA TOTAL (ppm CaCO3)",
-    hierro: "HIERRO (ppm Fe)",
-    oxigeno_disuelto: "OXÍGENO DISUELTO (ppm CO₂)",
-    sulfito: "SULFITO (ppm)",
-    fosfato: "FOSFATO (ppm)",
-    posca_residual: "POSCA RESIDUAL (ppm)",
-    solidos_suspendidos: "SÓLIDOS SUSPENDIDOS (ppm)",
-    solidos_totales: "SÓLIDOS TOTALES (ppm)",
-    conductividad: "CONDUCTIVIDAD (µS/cm)",
-    cloruros: "CLORUROS (ppm)",
-    ph: "pH",
-    ciclos_concentracion: "CICLOS DE CONCENTRACIÓN",
-    purga: "PURGA (L / %)",
-    silice: "SÍLICE (ppm)",
-    indice_langellier: "ÍNDICE LANGELLIER",
-    nitritos: "NITRITOS (ppm)",
-    turbidez: "TURBIDEZ (NTU)",
-    transporte_dureza: "TRANSPORTE DUREZA",
-    transporte_silice: "TRANSPORTE SÍLICE",
-  };
+    const LABELS = {
+      alcalinidad_p: "Alcalinidad P, FENOFTALEINA (ppm de CaCO3)",
+      alcalinidad_m: "Alcalinidad M, TOTAL (ppm de CaCO3)",
+      alcalinidad_carbonatos: "Alcalinidad por CARBONATOS (ppm de CaCO3)",
+      alcalinidad_bicarbonatos: "Alcalinidad por BICARBONATOS (ppm de CaCO3)",
+      alcalinidad_hidroxidos: "Alcalinidad por HIDROXIDOS (ppm de CaCO3)",
+      dureza_total: "DUREZA TOTAL (ppm CaCO3)",
+      hierro: "HIERRO (ppm Fe)",
+      oxigeno_disuelto: "OXÍGENO DISUELTO (ppm CO₂)",
+      sulfito: "SULFITO (ppm S03)",
+      fosfato: "FOSFATO (ppm PO4)",
+      posca_residual: "POSCA RESIDUAL (ppm)",
+      solidos_suspendidos: "SÓLIDOS SUSPENDIDOS (ppm)",
+      solidos_totales: "SÓLIDOS TOTALES (ppm)",
+      conductividad: "CONDUCTIVIDAD (microomhs)",
+      cloruros: "CLORUROS (ppm Cl)",
+      ph: "pH",
+      ciclos_concentracion: "CICLOS DE CONCENTRACIÓN",
+      purga: "% PURGA",
+      silice: "SÍLICE ppm S02",
+      indice_langellier: "ÍNDICE LANGELLIER",
+      nitritos: "NITRITOS",
+      turbidez: "TURBIDEZ",
+      transporte_dureza: "% TRANSPORTE DUREZA",
+      transporte_silice: "% TRANSPORTE SÍLICE",
+    };
   const VARS = Object.keys(LABELS);
 
   // Crea el cuerpo de filas (una sola celda de entrada por variable)

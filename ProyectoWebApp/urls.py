@@ -11,10 +11,11 @@ urlpatterns = [
 
     # Otras páginas
     path('generacion_reportes/', views.generacion_reportes, name="generacion_reportes"),
-    path('datos_historicos/', views.datos_historicos, name="datos_historicos"),
     path('planificacion/', views.planificacion, name="planificacion"),
 
     # Lista + editar
     path('lista_cliente/', views.lista_cliente, name="lista_cliente"),
     path('editar_cliente/<int:cliente_id>/', views.editar_cliente, name='editar_cliente'),
+
+
 ]

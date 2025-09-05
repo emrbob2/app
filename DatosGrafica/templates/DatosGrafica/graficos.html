@@ -1,0 +1,21 @@
+{% extends "ProyectoWebApp/base.html" %}
+{% load static %}
+{% block content %}
+<main>
+  <div class="container py-3">
+    <h3 class="mb-2">{{ titulo }}</h3>
+    <hr>
+    {% if msg %}
+      <div class="alert alert-info">{{ msg }}</div>
+    {% else %}
+      <div id="grafico" style="width:100%;height:440px;"></div>
+      <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+      <script>
+        const fig = JSON.parse('{{ graph_json|escapejs }}');
+        Plotly.react('grafico', fig.data, fig.layout, { responsive: true });
+      </script>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}
+

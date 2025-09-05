@@ -40,6 +40,8 @@ INSTALLED_APPS = [
     'ProyectoWebApp',
     'InfoClientes',
     "IngresoDatos.apps.IngresoDatosConfig",
+    "DatosGrafica",
+
 
   
 ]

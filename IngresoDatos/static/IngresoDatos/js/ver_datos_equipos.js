@@ -1,5 +1,5 @@
 // Render del acordeón de equipos (usa equipos_payload|json_script en el template)
-(function(){
+(function () {
   const wrapper = document.getElementById('equipos-wrapper');
   const dataEl  = document.getElementById('equipos-json');
   if (!wrapper || !dataEl) return;
@@ -29,19 +29,22 @@
   parts.push(`<div class="accordion" id="${accId}">`);
 
   equipos.forEach((eq, idx) => {
-    const itemId = `eq-${eq.equipo_id || idx}`;
-    const headingId = `hd-${itemId}`;
+    const itemId     = `eq-${eq.equipo_id || idx}`;
+    const headingId  = `hd-${itemId}`;
     const collapseId = `col-${itemId}`;
-    const creadoTxt = fmtDate(eq.fecha_creacion);
-    const actTxt    = fmtDate(eq.fecha_actualizacion);
-    const pretty    = JSON.stringify(eq, null, 2);
+    const creadoTxt  = fmtDate(eq.fecha_creacion);
+    const actTxt     = fmtDate(eq.fecha_actualizacion);
+    const pretty     = JSON.stringify(eq, null, 2);
 
     parts.push(`
       <div class="accordion-item">
         <h2 class="accordion-header" id="${headingId}">
-          <button class="accordion-button ${idx ? 'collapsed' : ''}" type="button"
-                  data-bs-toggle="collapse" data-bs-target="#${collapseId}"
-                  aria-expanded="${idx ? 'false' : 'true'}" aria-controls="${collapseId}">
+          <button class="accordion-button collapsed"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#${collapseId}"
+                  aria-expanded="false"
+                  aria-controls="${collapseId}">
             <div class="d-flex flex-column">
               <span class="fw-semibold">${eq.tipo_equipo || '—'}</span>
               <small class="text-muted">
@@ -52,10 +55,12 @@
             </div>
           </button>
         </h2>
-        <div id="${collapseId}" class="accordion-collapse collapse ${idx ? '' : 'show'}"
-             aria-labelledby="${headingId}" data-bs-parent="#${accId}">
+        <div id="${collapseId}"
+             class="accordion-collapse collapse"
+             aria-labelledby="${headingId}"
+             data-bs-parent="#${accId}">
           <div class="accordion-body">
-            <pre class="bg-light p-3 rounded border mb-0" style="max-height: 420px; overflow:auto;"><code>${pretty}</code></pre>
+            <pre class="bg-light p-3 rounded border mb-0" style="max-height:420px;overflow:auto;"><code>${pretty}</code></pre>
           </div>
         </div>
       </div>
@@ -65,3 +70,15 @@
   parts.push(`</div>`);
   wrapper.innerHTML = parts.join('\n');
 })();
+
+// Red de seguridad por si algo quedara abierto
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.accordion-collapse.show')
+    .forEach(el => el.classList.remove('show'));
+
+  document.querySelectorAll('.accordion-button[aria-expanded="true"]')
+    .forEach(btn => {
+      btn.classList.add('collapsed');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+});

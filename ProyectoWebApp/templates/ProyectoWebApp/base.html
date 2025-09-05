@@ -62,10 +62,12 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link flex-column align-items-center text-center {% if request.resolver_match.url_name == 'datos_historicos' %}active{% endif %}" href="{% url 'datos_historicos' %}">
-                                    <img src="{% static 'ProyectoWebApp/vendor/icons/chart.svg'%}" alt="Gráficos" width="16" height="16" class="me-2">
-                                    <span>Históricos y gráficos</span> 
-                                </a>
+                            <a class="nav-link flex-column align-items-center text-center
+                                        {% if request.resolver_match and request.resolver_match.namespace == 'DatosHistoricos' %}active{% endif %}"
+                                href="{% url 'DatosHistoricos:datos_historicos' %}">
+                                <img src="{% static 'ProyectoWebApp/vendor/icons/chart.svg'%}" alt="Gráficos" width="16" height="16" class="me-2">
+                                <span>Históricos y gráficos</span>
+                            </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link flex-column align-items-center text-center {% if request.resolver_match.url_name == 'planificacion' %}active{% endif %}" href="{% url 'planificacion' %}">
