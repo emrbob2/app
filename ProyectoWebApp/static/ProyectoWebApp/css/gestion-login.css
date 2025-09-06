@@ -1,0 +1,108 @@
+/* ====== Paleta de colores AQUAPROOF ====== */
+:root{
+  --brand: #e31c24;          /* rojo AQUAPROOF */
+  --brand-700:#c0141a;
+  --bg: #21262c;             /* fondo general oscuro */
+  --card:#11171b;            /* tarjeta login */
+  --text:#f4f6f8;            /* texto principal */
+  --muted:#b6c0c8;           /* texto secundario */
+  --border:#2a3238;          /* bordes suaves */
+  --shadow: 0 14px 30px rgba(0,0,0,.35);
+}
+
+/* Fondo con viñeta ligera */
+body{
+  margin:0; min-height:100vh; color:var(--text);
+  background:
+    radial-gradient(800px 400px at 85% -10%, rgba(227,28,36,.08), transparent 60%),
+    radial-gradient(700px 500px at -10% 110%, rgba(227,28,36,.06), transparent 60%),
+    var(--bg);
+  font-family: "Segoe UI", Roboto, sans-serif;
+}
+
+/* Caja de login */
+.login-box{
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 2rem;
+  margin: clamp(2rem, 8vh, 5rem) auto 0;
+  color: var(--text);
+}
+
+/* Logo/candado */
+.login-key{ height: 88px; margin-bottom: .5rem; }
+.login-key img, .login-key svg{ display:inline-block; filter: brightness(0) invert(1); } /* blanco */
+
+/* Subtítulo */
+.login-subtitle p{
+  margin:.25rem 0 0; letter-spacing:.06em;
+  color: var(--muted);
+}
+
+/* Etiquetas */
+.login-box label{ 
+  color:#ffffff !important; 
+  font-weight:700; 
+  font-size:.9rem; 
+  letter-spacing:.02em;
+}
+
+/* Inputs: línea inferior roja */
+.login-box input[type="text"],
+.login-box input[type="password"]{
+  width:100%; background: transparent; color:#fff;
+  border:none; border-bottom:2px solid rgba(227,28,36,.55);
+  border-radius:0; padding:.6rem 0; outline:0;
+  -webkit-text-fill-color:#fff; caret-color:#fff;
+  transition:border-color .2s ease, box-shadow .2s ease;
+}
+.login-box input::placeholder{ color: rgba(244,246,248,.55); }
+.login-box input:focus{
+  border-bottom-color: var(--brand);
+  box-shadow: 0 4px 0 -2px var(--brand);
+}
+
+/* Errores */
+.alert{
+  border:1px solid rgba(227,28,36,.35);
+  background: rgba(227,28,36,.12);
+  color:#ffd9dd; 
+  border-radius:10px;
+  padding:.5rem .75rem;
+  font-size:.9rem;
+}
+
+/* Botón principal: rojo */
+.btn-outline-primary{
+  display:inline-block;
+  background: var(--brand); 
+  border:1px solid var(--brand);
+  color:#fff; 
+  border-radius:12px; 
+  padding:.65rem 1.25rem;
+  font-weight:800; 
+  letter-spacing:.06em;
+  transition: background-color .15s ease, border-color .15s ease, transform .06s;
+}
+.btn-outline-primary:hover{
+  background: var(--brand-700);
+  border-color: var(--brand-700);
+}
+.btn-outline-primary:active{ transform: translateY(1px); }
+
+/* Responsivo */
+@media (min-width:576px){ .login-box{ padding: 2.25rem } }
+@media (min-width:768px){ .login-box{ padding: 2.5rem } }
+
+/* ====== Estilo de logout en navbar ====== */
+nav form .btn-link{
+  color: var(--brand) !important;
+  font-weight:600;
+  text-decoration:none;
+  padding:0;
+}
+nav form .btn-link:hover{
+  text-decoration:underline;
+}

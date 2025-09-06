@@ -61,7 +61,7 @@ ROOT_URLCONF = 'ProyectoWeb.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -139,3 +139,20 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# Autenticación (redirecciones)
+LOGIN_URL = '/accounts/login/'
+LOGIN_REDIRECT_URL = '/'         # a dónde ir después de iniciar sesión
+LOGOUT_REDIRECT_URL = '/accounts/login/'  # a dónde ir después de cerrar sesión
+
+
+# Redirigir a login si no está autenticado
+LOGIN_URL = '/accounts/login/'
+
+# A dónde redirigir después de login
+LOGIN_REDIRECT_URL = '/'
+
+# A dónde redirigir después de logout
+LOGOUT_REDIRECT_URL = '/'
+

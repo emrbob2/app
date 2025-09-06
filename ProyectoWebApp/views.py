@@ -1,11 +1,13 @@
 from itertools import zip_longest
 from collections import defaultdict
+
 from django.apps import apps
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.db.models.functions import Lower
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
 
 from InfoClientes.models import (
     Clientes, Provincia, Ciudad, Zona, TipoCliente,
@@ -15,13 +17,6 @@ from InfoClientes.models import (
 
 # ===== Detección *robusta* del modelo de Contacto y su FK a Clientes =====
 def autodetect_contact_model():
-    """
-    Escanea TODOS los modelos en InfoClientes y devuelve:
-      (modelo_contacto, nombre_fk_hacia_Clientes, nombres_campos_texto)
-    donde nombres_campos_texto es un dict como:
-      {"nombre": "nombre", "cargo": "cargo", "telefono": "telefono", "email": "email"}
-    Sólo exige que exista la FK a Clientes; los campos de texto son opcionales.
-    """
     try:
         info_app = apps.get_app_config("InfoClientes")
     except Exception as e:
@@ -31,7 +26,6 @@ def autodetect_contact_model():
     candidatos = []
     for Model in info_app.get_models():
         fk_name = None
-        # buscar FK que apunte a Clientes
         for f in Model._meta.fields:
             if getattr(f, "is_relation", False) and getattr(f, "many_to_one", False) and f.related_model is Clientes:
                 fk_name = f.name
@@ -39,7 +33,6 @@ def autodetect_contact_model():
         if not fk_name:
             continue
 
-        # mapear posibles campos de texto (no obligatorios todos)
         field_names = {f.name for f in Model._meta.get_fields()}
         mapa = {}
         for key in ("nombre", "cargo", "telefono", "email"):
@@ -47,7 +40,6 @@ def autodetect_contact_model():
                 mapa[key] = key
         candidatos.append((Model, fk_name, mapa))
 
-    # Elegimos el más "rico" (más campos de texto encontrados)
     if candidatos:
         candidatos.sort(key=lambda t: len(t[2]), reverse=True)
         elegido = candidatos[0]
@@ -74,11 +66,11 @@ def to_num(val):
     except ValueError:
         return None
 
-
+@login_required
 def home(request):
     return render(request, "ProyectoWebApp/home.html")
 
-
+@login_required
 def informacion_cliente(request):
     provincias = Provincia.objects.all().order_by('nombre')
     ciudades = Ciudad.objects.all().order_by('nombre')
@@ -104,7 +96,7 @@ def informacion_cliente(request):
     }
     return render(request, 'ProyectoWebApp/informacion_cliente.html', context)
 
-
+@login_required
 def create_informacion_cliente(request):
     if request.method == 'POST':
         print("\n========== [DEBUG] create_informacion_cliente ==========")
@@ -126,14 +118,12 @@ def create_informacion_cliente(request):
                                  ciudad=ciudad, direccion=direccion, zona=zona_industrial,
                                  tipo_cliente=tipo_cliente, sector=sector_industrial))
 
-        # Contactos
         nombres_contacto = request.POST.getlist('nombre[]')
         cargos_contacto = request.POST.getlist('cargo[]')
         telefonos_contacto = request.POST.getlist('telefono[]')
         emails_contacto = request.POST.getlist('email_contacto[]')
         print("Contactos recibidos:", list(zip_longest(nombres_contacto, cargos_contacto, telefonos_contacto, emails_contacto, fillvalue='')))
 
-        # Equipos
         equipos = request.POST.getlist('equipo[]')
         tipos_equipo = request.POST.getlist('tipo_equipo[]')
         imagenes_equipos = request.FILES.getlist('imagen_equipo[]')
@@ -171,7 +161,6 @@ def create_informacion_cliente(request):
         cliente.save()
         print(f"[OK] Cliente creado id={cliente.id}")
 
-        # Contactos (crear) — sólo si detectamos un modelo
         contactos_creados = 0
         if CONTACT_MODEL and CONTACT_FK:
             for nom, cargo, tel, email in zip_longest(
@@ -191,7 +180,6 @@ def create_informacion_cliente(request):
                     contactos_creados += 1
         print(f"[OK] Contactos creados: {contactos_creados}")
 
-        # Equipos
         equipos_instancias = []
         for idx, (nombre_eq, tipo_eq, imagen_eq) in enumerate(equipos_completos, 1):
             nombre_eq = (nombre_eq or "").strip()
@@ -208,7 +196,6 @@ def create_informacion_cliente(request):
             equipos_instancias.append(equipo)
             print(f"[Equipo #{idx}] creado -> id={equipo.id}, nombre={equipo.nombre}, tipo_id={tipo_id}, imagen={'sí' if imagen_eq else 'no'}")
 
-        # Análisis por equipo
         total_detalles = 0
         for idx, equipo in enumerate(equipos_instancias, 1):
             detalles_equipo = 0
@@ -230,23 +217,21 @@ def create_informacion_cliente(request):
 
     return redirect('informacion_cliente')
 
-
+@login_required
 def ingreso_datos(request):
     return render(request, "IngresoDatos/ingreso_datos.html")
 
-
-
+@login_required
 def generacion_reportes(request):
     return render(request, "ProyectoWebApp/generacion_reportes.html")
 
-
+@login_required
 def datos_historicos(request):
     return redirect('DatosHistoricos:datos_historicos')
 
-
+@login_required
 def planificacion(request):
     return render(request, "ProyectoWebApp/planificacion.html")
-
 
 def _clientes_list_context(request):
     q = request.GET.get('q', '').strip()
@@ -274,13 +259,11 @@ def _clientes_list_context(request):
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
-    # 👇 DEVUELVE DICCIONARIO (NO render)
     return {
         "clientes": page_obj,
         "page_obj": page_obj,
         "q": q,
     }
-
 
 def obtener_analisis_variable(equipo_id, variable):
     analisis = AnalisisAguaDetalle.objects.filter(
@@ -291,7 +274,7 @@ def obtener_analisis_variable(equipo_id, variable):
     else:
         return {"min": None, "max": None}
 
-
+@login_required
 def editar_cliente(request, cliente_id):
     cliente = get_object_or_404(Clientes, id=cliente_id)
 
@@ -325,7 +308,6 @@ def editar_cliente(request, cliente_id):
         cliente.save()
         print(f"[OK] Cliente actualizado id={cliente.id}")
 
-        # Contactos (reemplazar si detectamos el modelo)
         if CONTACT_MODEL and CONTACT_FK:
             deleted = CONTACT_MODEL.objects.filter(**{CONTACT_FK: cliente}).delete()
             print(f"[Contactos] eliminados: {deleted}")
@@ -354,7 +336,6 @@ def editar_cliente(request, cliente_id):
         else:
             print("[WARN] No hay modelo de contactos detectado; se omite manejo de contactos.")
 
-        # Reemplazar equipos
         deleted_eq = cliente.equipo_set.all().delete()
         print(f"[Equipos] eliminados: {deleted_eq}")
 
@@ -472,9 +453,10 @@ def editar_cliente(request, cliente_id):
         })
     print(f"[GET] equipos_ctx construidos={len(equipos_ctx)}")
 
-    contactos = []
     if CONTACT_MODEL and CONTACT_FK:
         contactos = list(CONTACT_MODEL.objects.filter(**{CONTACT_FK: cliente}).order_by("id"))
+    else:
+        contactos = []
     print(f"[GET] contactos detectados={len(contactos)} (modelo={getattr(CONTACT_MODEL, '__name__', None)}, fk={CONTACT_FK})")
     print("=========================================================\n")
 
@@ -491,6 +473,7 @@ def editar_cliente(request, cliente_id):
     }
     return render(request, "ProyectoWebApp/editar_cliente.html", context)
 
+@login_required
 def lista_cliente(request):
     ctx = _clientes_list_context(request)
     return render(request, "ProyectoWebApp/lista_cliente.html", ctx)
