@@ -1,10 +1,44 @@
 {% extends "ProyectoWebApp/base.html" %}
 {% load static %}
+
 {% block content %}
 <main>
   <div class="container py-3">
     <h3 class="mb-2">{{ titulo }}</h3>
+
+    {# --- BOTONES UNIFORMES (solo Bootstrap, con grid) --- #}
+    {% if vars_todas %}
+      <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-2 mb-3">
+        {% for v in vars_todas %}
+          <div class="col d-grid">
+            {% if vars_disponibles and v not in vars_disponibles %}
+              <button class="btn btn-sm btn-outline-secondary w-100 h-100 text-center text-truncate" disabled title="Sin datos">
+                {{ v }}
+              </button>
+            {% else %}
+              <a href="{% url 'DatosHistoricos:graficos' cliente_id equipo_id v %}"
+                 class="btn btn-sm {% if v == variable_slug %}btn-primary{% else %}btn-outline-primary{% endif %} w-100 h-100 text-center text-truncate">
+                {{ v }}
+              </a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% elif vars_disponibles %}
+      <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-2 mb-3">
+        {% for v in vars_disponibles %}
+          <div class="col d-grid">
+            <a href="{% url 'DatosHistoricos:graficos' cliente_id equipo_id v %}"
+               class="btn btn-sm {% if v == variable_slug %}btn-primary{% else %}btn-outline-primary{% endif %} w-100 h-100 text-center text-truncate">
+              {{ v }}
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
     <hr>
+
     {% if msg %}
       <div class="alert alert-info">{{ msg }}</div>
     {% else %}
@@ -18,4 +52,3 @@
   </div>
 </main>
 {% endblock %}
-

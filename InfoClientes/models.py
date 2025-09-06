@@ -20,7 +20,7 @@ class BaseModel(models.Model):
 
 # Provincias
 class Provincia(models.Model):
-    nombre = models.CharField(max_length=100)
+    nombre = models.CharField(max_length=100, unique=True)  # <- añadido unique=True
 
     class Meta:
         verbose_name = "Provincia"
@@ -234,7 +234,7 @@ class AnalisisAguaDetalle(BaseModel):
     class Meta:
         verbose_name = "Análisis de agua (detalle)"
         verbose_name_plural = "Análisis de agua (detalle)"
-        # unique_together = ("equipo", "variable", "fecha")
+        unique_together = ("equipo", "variable", "fecha")
 
     def __str__(self):
         return f"{self.equipo} - {self.variable} ({self.fecha})"
