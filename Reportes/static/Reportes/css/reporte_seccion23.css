@@ -1,0 +1,118 @@
+/* =========================
+   SECCIÓN 2 - FORMATO INFORME
+   ========================= */
+.section-2{
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 1.25;
+  text-transform: none;
+  margin-top: 10px;
+}
+
+.section-2 h3{
+  font-size: 14px;
+  margin: 0 0 10px 0;
+  font-weight: 700;
+}
+
+.section-2 .obs-block{
+  margin: 0;
+  padding: 0;
+}
+
+.section-2 .obs-item{
+  margin: 0 0 6px 0;
+  padding: 0;
+}
+
+.section-2 .obs-item .small{
+  margin: 0 0 2px 0;
+}
+
+.section-2 p{
+  margin: 2px 0;
+}
+
+.section-2 ul,
+.section-2 ol{
+  margin: 2px 0 2px 18px;
+  padding: 0;
+}
+
+.section-2 li{
+  margin: 1px 0;
+}
+
+/* (opcional) Si TinyMCE mete párrafos vacíos */
+.section-2 p:empty{
+  display: none;
+}
+
+/* =========================
+   FOOTER (RUNNING ELEMENT)
+   ========================= */
+.footer-slogan{
+  position: running(docfooter);
+  text-align: center;
+  font-weight: 600;
+  font-size: 12px;
+  padding-top: 0;
+  border: 0 !important;
+}
+
+/* =========================
+   PÁGINAS PDF (WEASYPRINT)
+   ========================= */
+@page{
+  size: A4 portrait;
+  margin: 10mm;
+
+  @bottom-center{
+    content: element(docfooter);
+    width: 100%;
+    border-top: 1.8px solid #000;
+    padding-top: 3mm;
+  }
+}
+
+@page lab{
+  size: A4 landscape;
+  margin: 8mm;
+
+  @bottom-center{
+    content: element(docfooter);
+    width: 100%;
+    border-top: 1.8px solid #000;
+    padding-top: 3mm;
+  }
+}
+
+/* Asignación */
+.section-1{ page: lab; }
+.section-2, .section-3{ page: auto; }
+
+
+/* TinyMCE a veces guarda "p vacíos" con &nbsp; o <br> */
+.section-2 p:empty { display: none; }
+.section-2 p { min-height: 0; }
+
+/* Oculta párrafos que solo tienen <br> (WeasyPrint lo respeta) */
+.section-2 p br:only-child { display: none; }
+
+/* Si TinyMCE mete spans vacíos */
+.section-2 span:empty { display: none; }
+
+/* =========================
+   FIX: Evitar MAYÚSCULAS en observaciones
+   ========================= */
+
+/* Mantén el título como está (si lo quieres normal, cámbialo a none) */
+.section-2 h3{
+  text-transform: none !important;
+}
+
+/* Fuerza a que TODO lo que venga de TinyMCE se respete tal cual */
+.section-2 .obs-block,
+.section-2 .obs-block *{
+  text-transform: none !important;
+}

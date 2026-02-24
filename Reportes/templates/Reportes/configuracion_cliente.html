@@ -1,0 +1,407 @@
+{% extends "ProyectoWebApp/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'Reportes/css/gestion_paneles.css' %}">
+
+<style>
+.card-seccion {
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 25px;
+  background: #fff;
+}
+.card-seccion .card-header {
+  background: #dc3545;
+  color: #fff;
+  font-weight: 600;
+  padding: 10px 15px;
+}
+.card-seccion .card-body { padding: 20px; }
+</style>
+
+<main class="container my-4">
+
+<form method="post" id="cfgForm">
+  {% csrf_token %}
+
+  <!-- ===================================================== -->
+  <!-- 1. DATOS DE VISITA -->
+  <!-- ===================================================== -->
+  <div class="card-seccion">
+    <div class="card-header">1. Datos de la Visita</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Cliente</label>
+          <input type="text" class="form-control" value="{{ cliente.nombre }}" readonly>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Fecha de visita</label>
+          <input type="date"
+                 name="fecha_visita"
+                 id="fecha_visita"
+                 class="form-control"
+                 value="{{ fecha_visita }}">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- 2. ALARMAS -->
+  <!-- ===================================================== -->
+  <div class="card-seccion">
+    <div class="card-header">2. Alarmas</div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Equipo</th>
+              <th>Muestra</th>
+              <th>Parámetro</th>
+              <th>Valor</th>
+              <th>Reportar</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% if alertas %}
+              {% for a in alertas %}
+                <tr>
+                  <td>{{ forloop.counter }}</td>
+                  <td>{{ a.equipo_nombre }}</td>
+                  <td>{{ a.muestra|default:"—" }}</td>
+                  <td>{{ a.param_label }}</td>
+                  <td>
+                    {{ a.valor }}
+                    <div class="small text-muted">
+                      Rango: {{ a.min|default:"—" }} - {{ a.max|default:"—" }}
+                    </div>
+                  </td>
+
+                  <td class="text-center">
+                    <!-- guardamos todas las keys -->
+                    <input type="hidden" name="alerta_key[]" value="{{ a.key }}">
+                    <input type="hidden" name="alerta_equipo_id_{{ a.key }}" value="{{ a.equipo_id }}">
+                    <input type="hidden" name="alerta_variable_{{ a.key }}" value="{{ a.variable }}">
+                    <input type="hidden" name="alerta_valor_{{ a.key }}" value="{{ a.valor }}">
+                    <input type="hidden" name="alerta_min_{{ a.key }}" value="{{ a.min }}">
+                    <input type="hidden" name="alerta_max_{{ a.key }}" value="{{ a.max }}">
+
+                    <input type="checkbox"
+                          name="reportar_alerta[]"
+                          value="{{ a.key }}"
+                          {% if a.reportar %}checked{% endif %}>
+                  </td>
+
+                  <td>
+                    <textarea class="form-control" rows="2"
+                              name="obs_alerta[{{ a.key }}]"
+                              placeholder="Observación...">{{ a.obs }}</textarea>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="7" class="text-center text-muted">Sin alertas</td>
+              </tr>
+            {% endif %}
+          </tbody>
+
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- 3. GRÁFICOS HISTÓRICOS -->
+  <!-- ===================================================== -->
+  <div class="card-seccion">
+    <div class="card-header">3. Gráficos Históricos</div>
+    <div class="card-body">
+
+      <div id="bloquesHistoricos">
+
+        <!-- BLOQUE BASE -->
+        <div class="historico-bloque border rounded p-3 mb-3">
+          <div class="row g-3 align-items-end">
+
+            <div class="col-lg-4">
+              <label class="form-label fw-semibold">Inicial</label>
+              <input type="date" class="form-control mb-2 fecha-ini" name="fecha_inicial[]">
+
+              <label class="form-label fw-semibold">Final</label>
+              <input type="date" class="form-control fecha-fin" name="fecha_final[]">
+            </div>
+
+            <div class="col-lg-5">
+              <label class="form-label fw-semibold">Equipo</label>
+              <div class="d-flex gap-2">
+                <select class="form-select equipo-select" name="equipos[]">
+                  <option value="">Seleccione...</option>
+                  {% for equipo in equipos %}
+                    <option value="{{ equipo.id }}">{{ equipo.nombre }}</option>
+                  {% endfor %}
+                </select>
+
+                <button type="button" class="btn btn-outline-secondary" id="btnAddBloque">
+                  + Equipo
+                </button>
+              </div>
+            </div>
+
+            <div class="col-lg-3 text-lg-end">
+              <button type="button"
+                      class="btn btn-primary"
+                      id="btnVariables"
+                      data-bs-toggle="modal"
+                      data-bs-target="#modalVariables">
+                Variables
+              </button>
+            </div>
+
+          </div>
+        </div>
+        <!-- /BLOQUE BASE -->
+
+      </div>
+
+      <!-- ============ MODAL VARIABLES ============ -->
+      <div class="modal fade" id="modalVariables" tabindex="-1" aria-labelledby="modalVariablesLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modalVariablesLabel">Variables</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body">
+              <div class="d-flex gap-2 mb-3">
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="varsSelectAll">Marcar todas</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="varsSelectNone">Desmarcar todas</button>
+              </div>
+
+              <div class="list-group" id="varsList">
+                {% for value,label in variables_agua %}
+                  <label class="list-group-item d-flex align-items-center justify-content-between gap-3">
+                    <span class="me-3">{{ label }}</span>
+                    <input class="form-check-input m-0 var-check" type="checkbox" value="{{ value }}" checked>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <small class="text-muted me-auto">Desmarca para ocultar la variable en los gráficos.</small>
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+              <button type="button" class="btn btn-primary" id="applyVars" data-bs-dismiss="modal">Aplicar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /MODAL -->
+
+      <!-- ============ HIDDEN INPUTS que tu view espera ============ -->
+      <input type="hidden" name="fecha_ini" id="h_fecha_ini">
+      <input type="hidden" name="fecha_fin" id="h_fecha_fin">
+      <input type="hidden" name="vars_por_equipo" id="h_vars_por_equipo">
+      <div id="equiposSelContainer"></div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- 4. CORREOS DE NOTIFICACIÓN -->
+  <!-- ===================================================== -->
+  <div class="card-seccion">
+    <div class="card-header">4. Correos de Notificación</div>
+    <div class="card-body">
+
+      <h6 class="fw-semibold mb-3">Contactos Clientes</h6>
+      <div class="table-responsive mb-4">
+        <table class="table table-bordered align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Nombre</th>
+              <th>E-mail</th>
+              <th>Notificar</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for contacto in cliente.contactos.all %}
+              <tr>
+                <td>{{ contacto.nombre }}</td>
+                <td>{{ contacto.email }}</td>
+                <td class="text-center">
+                  <input type="checkbox" name="notificar_clientes[]" value="{{ contacto.id }}">
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="3" class="text-center text-muted">Sin contactos de cliente</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <h6 class="fw-semibold mb-3">Contactos Internos</h6>
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Nombre</th>
+              <th>E-mail</th>
+              <th style="width:120px">Notificar</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in contactos_internos %}
+              <tr>
+                <td>{{ c.nombre }}</td>
+                <td>{{ c.email }}</td>
+                <td class="text-center">
+                  <input class="form-check-input" type="checkbox" name="notificar_internos[]" value="{{ c.email }}">
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="text-end mt-4">
+        <!-- ✅ Vista previa: GUARDA (POST) y REDIRIGE al reporte -->
+        <button type="submit"
+                class="btn btn-primary"
+                name="accion"
+                value="guardar_y_ver"
+                id="btnVistaPrevia">
+          Vista Previa
+        </button>
+
+        <!-- ✅ Enviar email -->
+        <button type="submit" class="btn btn-primary" name="accion" value="enviar_email">
+          Enviar a Cliente
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</form>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("cfgForm");
+
+  // ==========================
+  // 1) Agregar bloques
+  // ==========================
+  const contenedor = document.getElementById("bloquesHistoricos");
+  const btnAdd = document.getElementById("btnAddBloque");
+
+  if (contenedor && btnAdd) {
+    btnAdd.addEventListener("click", () => {
+      const base = contenedor.querySelector(".historico-bloque");
+      const nuevo = base.cloneNode(true);
+
+      // limpiar
+      nuevo.querySelectorAll("input").forEach(i => (i.value = ""));
+      nuevo.querySelectorAll("select").forEach(s => (s.value = ""));
+
+      // quitar ids duplicados
+      nuevo.querySelectorAll("#btnAddBloque, #btnVariables").forEach(el => el.removeAttribute("id"));
+
+      // quitar botón "+ Equipo" del clon
+      const zona = nuevo.querySelector(".d-flex.gap-2");
+      const btnPlus = nuevo.querySelector("button.btn.btn-outline-secondary");
+      if (btnPlus) btnPlus.remove();
+
+      // botón eliminar bloque
+      const btnRemove = document.createElement("button");
+      btnRemove.type = "button";
+      btnRemove.className = "btn btn-outline-danger";
+      btnRemove.textContent = "✕";
+      btnRemove.addEventListener("click", () => nuevo.remove());
+      zona.appendChild(btnRemove);
+
+      contenedor.appendChild(nuevo);
+    });
+  }
+
+  // ==========================
+  // 2) Variables
+  // ==========================
+  const btnAll = document.getElementById("varsSelectAll");
+  const btnNone = document.getElementById("varsSelectNone");
+  const btnApply = document.getElementById("applyVars");
+
+  let selectedVars = Array.from(document.querySelectorAll("#varsList .var-check:checked")).map(cb => cb.value);
+
+  function setAllVars(checked) {
+    document.querySelectorAll("#varsList .var-check").forEach(cb => cb.checked = checked);
+  }
+
+  if (btnAll) btnAll.addEventListener("click", () => setAllVars(true));
+  if (btnNone) btnNone.addEventListener("click", () => setAllVars(false));
+  if (btnApply) {
+    btnApply.addEventListener("click", () => {
+      selectedVars = Array.from(document.querySelectorAll("#varsList .var-check:checked")).map(cb => cb.value);
+    });
+  }
+
+  // ==========================
+  // 3) Antes de enviar el form (Vista previa / Guardar gráficos)
+  //    aquí armamos EXACTO lo que tu view espera:
+  //    fecha_ini, fecha_fin, vars_por_equipo (JSON) y equipos_sel (lista)
+  // ==========================
+  form.addEventListener("submit", (e) => {
+    const submitter = e.submitter; // botón que disparó el submit
+    if (!submitter) return;
+
+    const accion = submitter.value;
+    if (accion !== "guardar_y_ver" && accion !== "guardar_graficos") return;
+
+    // fechas globales: usamos el primer bloque
+    const firstBlock = document.querySelector(".historico-bloque");
+    const fi = firstBlock?.querySelector(".fecha-ini")?.value || "";
+    const ff = firstBlock?.querySelector(".fecha-fin")?.value || "";
+
+    // equipos seleccionados
+    const selects = Array.from(document.querySelectorAll(".equipo-select"));
+    const equiposIds = selects.map(s => s.value).filter(v => v);
+
+    // vars_por_equipo: mismas variables para cada equipo seleccionado
+    const varsPorEquipo = {};
+    equiposIds.forEach(eid => {
+      varsPorEquipo[String(eid)] = selectedVars.slice();
+    });
+
+    // hidden inputs
+    document.getElementById("h_fecha_ini").value = fi;
+    document.getElementById("h_fecha_fin").value = ff;
+    document.getElementById("h_vars_por_equipo").value = JSON.stringify(varsPorEquipo);
+
+    // equipos_sel list (IMPORTANTE: name="equipos_sel")
+    const cont = document.getElementById("equiposSelContainer");
+    cont.innerHTML = "";
+    equiposIds.forEach(eid => {
+      const inp = document.createElement("input");
+      inp.type = "hidden";
+      inp.name = "equipos_sel";
+      inp.value = eid;
+      cont.appendChild(inp);
+    });
+  });
+});
+</script>
+
+{% endblock %}

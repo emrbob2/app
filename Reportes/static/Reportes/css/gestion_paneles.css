@@ -1,0 +1,39 @@
+.panel {
+  border: 1px solid #cfe1f3;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.panel__header {
+  background: #3f86c6;          /* barra azul */
+  color: #fff;
+  padding: 10px 14px;
+  font-weight: 700;
+}
+
+.panel__body {
+  padding: 14px;
+}
+
+
+/* static/ProyectoWebApp/css/gestion-secciones.css */
+
+.section-card {
+  border: 1px solid #dee2e6;
+  border-radius: .35rem;
+  overflow: hidden;
+  background: #fff;
+}
+
+.section-card .section-title {
+  background: #dc3545;   /* rojo como el ejemplo */
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  padding: .5rem 1rem;
+}
+
+.section-card .section-body {
+  padding: 1rem;
+}

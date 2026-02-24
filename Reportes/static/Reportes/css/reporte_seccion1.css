@@ -1,0 +1,104 @@
+/* =========================
+   SECCIÓN 1 — HEADER
+   ========================= */
+
+.header-lab-grid{
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  column-gap: 10px;
+ /* padding: 6mm 8mm 2mm 8mm;
+
+  /* evita que el header se aplaste */
+  min-height: 38mm;
+}
+
+.header-lab-grid .left{ text-align: left; }
+.header-lab-grid .center{ text-align: center; }
+.header-lab-grid .right{ text-align: right; font-size: 12px; }
+
+/* ✅ Logo grande */
+.section-1 .header-lab-grid img.logo{
+  height: 17mm !important;
+  width: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  display: block !important;
+}
+
+.header-lab-grid .title{
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.sub-header-grid{
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: start;
+  column-gap: 10px;
+  padding: 0mm 8mm 4mm 8mm;
+  font-size: 12px;
+}
+
+.sub-header-grid .left{ text-align: left; font-weight: 600; }
+.sub-header-grid .center{ text-align: center; font-weight: 700; }
+.sub-header-grid .right{ text-align: right; }
+
+.lab-sub{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 8mm 4mm 8mm;
+  font-size: 11px;
+}
+
+.small{ font-size: 10px; }
+
+.page-break{ break-after: page; }
+
+/* =========================
+   FOOTER (ELEMENTO)
+   ========================= */
+
+/* Este div se “inyecta” en el margen inferior del PDF */
+.footer-slogan{
+  position: running(labfooter);
+  text-align: center;
+  font-weight: 600;
+  font-size: 12px;
+  padding-top: 0;     /* opcional */
+  border: 0 !important;  /* ✅ mata cualquier borde previo */
+}
+
+/* =========================
+   PÁGINAS (WeasyPrint)
+   ========================= */
+
+/* ✅ Sección 1 horizontal */
+@page lab {
+  size: A4 landscape;
+  margin: 8mm;
+
+  @bottom-center {
+    content: element(labfooter);
+    width: 100%;
+    border-top: 1.8px solid #000; /* ✅ línea larga */
+    padding-top: 3mm;
+  }
+}
+
+/* ✅ Secciones 2 y 3 vertical */
+@page normal {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+.section-1 { page: lab; }
+.section-2, .section-3 { page: normal; }
+
+@bottom-center{
+  content: element(docfooter);
+  width: 100%;
+  border-top: 1.8px solid #000;
+  padding-top: 5mm;  /* antes 3mm */
+}
