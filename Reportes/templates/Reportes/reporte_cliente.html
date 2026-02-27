@@ -1,0 +1,279 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Reporte - {{ cliente.nombre }}</title>
+
+  <!-- Hoja de estilos -->
+  <link rel="stylesheet" href="{% static 'Reportes/css/reportes_estado.css' %}">
+
+  <!-- Estilos mínimos locales (tabla, subtables, etc.) -->
+  <style>
+    h1,h2,h3 { margin: 0 0 6px 0; }
+    .section { margin-top:16px; }
+
+    .table { width:100%; border-collapse: collapse; margin-top:8px; }
+    .table th, .table td { border:1px solid #e5e7eb; padding:6px 8px; font-size:12px; }
+    .table th { background:#f3f4f6; text-align:left; }
+
+    .equipo-title { background:#f9fafb; padding:6px 8px; font-weight:bold; border:1px solid #e5e7eb; margin-top:10px; }
+    .obs { font-size:12px; line-height:1.35; }
+    .small { font-size:11px; color:#6b7280; }
+
+    .subtable { width:100%; border-collapse: collapse; margin-top:4px; }
+    .subtable th, .subtable td { border:1px solid #eee; padding:4px 6px; font-size:11px; }
+    .subtable th { background:#fafafa; }
+    .muted { color:#6b7280; }
+
+    .var-chart {
+      width:100%;
+      height:260px;
+      margin-top:8px;
+      border:1px solid #e5e7eb;
+      border-radius:8px;
+    }
+
+    /* Tamaño del logo para HTML y PDF */
+    .logo { height: 48px; width: auto; display: inline-block; }
+
+    /* Botón Exportar PDF (se oculta en impresión/WeasyPrint) */
+    .export-actions{
+      margin: 10px 0 6px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .btn-pdf{
+      display: inline-flex;
+      align-items: center;
+      background: #111827;
+      color: #fff;
+      border: 1px solid #0f172a;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .btn-pdf:hover{ filter: brightness(1.06); }
+    @media print{ .export-actions{ display: none; } }
+  </style>
+
+  {% if AS_PDF %}
+  <!-- En PDF usamos imágenes PNG embebidas; ocultamos contenedores JS -->
+  <style>
+    .var-chart { display: none !important; }
+  </style>
+  {% endif %}
+</head>
+<body>
+
+  <!-- Encabezado -->
+  <div class="header">
+    {% if AS_PDF and LOGO_DATAURI %}
+      <img class="logo" src="{{ LOGO_DATAURI }}" alt="DiCHEM">
+    {% else %}
+      <img class="logo" src="{% static 'Reportes/img/logo.png' %}" alt="DiCHEM">
+    {% endif %}
+
+    <div class="brand">
+      <h1 class="brand-title">Reporte de Agua</h1>
+      <div class="brand-sub">
+        <div><span class="k">Cliente:</span> <strong>{{ cliente.nombre }}</strong></div>
+        <div><span class="k">RUC:</span> {{ cliente.ruc|default:"—" }}</div>
+        <div><span class="k">Ubicación:</span> {% firstof cliente.provincia.nombre "—" %} — {{ cliente.ciudad|default:"—" }}</div>
+      </div>
+    </div>
+      <div class="meta">
+        <div>Generado por: <strong>{{ generado_por }}</strong></div>
+        <div>{{ generado_el }}</div>
+        <div class="pill">A4 · PDF</div>
+      </div>
+  </div>
+
+  {% if not AS_PDF %}
+  <!-- Botón Exportar PDF (descarga directa) -->
+  <div class="export-actions">
+    <a class="btn-pdf" href="{% url 'Reportes:reporte_cliente_pdf' cliente.id %}">
+      Exportar PDF
+    </a>
+  </div>
+  {% endif %}
+
+  {% if AS_PDF and pdf_charts %}
+  <!-- Gráficos para PDF (imágenes PNG embebidas con Kaleido) -->
+  <section class="charts-pdf" style="margin-top:12px;">
+    {% for c in pdf_charts %}
+      <figure style="page-break-inside: avoid; margin: 0 0 14px 0;">
+        <div style="font-weight:600; margin-bottom:6px;">{{ c.title }}</div>
+        <img src="{{ c.img }}" alt="{{ c.title }}" style="width:100%;height:auto;" />
+      </figure>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% for tipo, lista in grupos.items %}
+    <div class="section">
+      <h3>{{ tipo }}</h3>
+
+      {% for eq in lista %}
+        <div class="equipo-title">{{ eq.nombre }}</div>
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width:30%">Variable</th>
+              <th style="width:15%">Mín</th>
+              <th style="width:15%">Máx</th>
+              <th style="width:20%">Último</th>
+              <th style="width:20%">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for fila in resumen %}
+              {% if fila.equipo.id == eq.id %}
+                {% for v in fila.vars %}
+
+                  {% if not forloop.first %}
+                    <tr class="repeat-head">
+                      <td>Variable</td><td>Mín</td><td>Máx</td><td>Último</td><td>Estado</td>
+                    </tr>
+                  {% endif %}
+
+                  <!-- Fila resumen -->
+                  <tr>
+                    <td>{{ v.slug|upper }}</td>
+                    <td>{{ v.vmin }}</td>
+                    <td>{{ v.vmax }}</td>
+                    <td>{{ v.valor }}</td>
+                    <td>
+                      <span class="badge {{ v.status }}">
+                        {% if v.status == 'ok' %}Dentro de rango
+                        {% elif v.status == 'low' %}Bajo
+                        {% elif v.status == 'high' %}Alto
+                        {% else %}N/A{% endif %}
+                      </span>
+                    </td>
+                  </tr>
+
+                  <!-- Fila detalle + gráfico -->
+                  <tr>
+                    <td colspan="5">
+                      {% if v.serie %}
+                        <table class="subtable">
+                          <thead>
+                            <tr>
+                              <th style="width:26%">Fecha</th>
+                              <th style="width:22%">Valor</th>
+                              <th style="width:18%">Estado</th>
+                              <th class="muted">Observación</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {% for d in v.serie %}
+                              <tr>
+                                <td>{% if d.fecha %}{{ d.fecha|date:"Y-m-d H:i" }}{% else %}—{% endif %}</td>
+                                <td>{% if d.valor is not None %}{{ d.valor }}{% else %}—{% endif %}</td>
+                                <td>
+                                  <span class="badge {{ d.estado }}">
+                                    {% if d.estado == 'ok' %}OK
+                                    {% elif d.estado == 'low' %}Bajo
+                                    {% elif d.estado == 'high' %}Alto
+                                    {% else %}N/A{% endif %}
+                                  </span>
+                                </td>
+                                <td class="muted"></td>
+                              </tr>
+                            {% endfor %}
+                          </tbody>
+                        </table>
+
+                        {# Contenedor del gráfico + JSON de datos (solo para vista HTML con JS) #}
+                        {% if not AS_PDF %}
+                          {% with chart_id="chart-"|add:eq.id|add:"-"|add:v.slug %}
+                            {% with data_id=chart_id|add:"-data" %}
+                              <div id="{{ chart_id }}"
+                                   class="var-chart"
+                                   data-title="{{ v.slug|upper }} — {{ eq.nombre }}"
+                                   data-vmin="{{ v.vmin }}"
+                                   data-vmax="{{ v.vmax }}">
+                              </div>
+                              {{ v.serie|json_script:data_id }}
+                            {% endwith %}
+                          {% endwith %}
+                        {% endif %}
+                      {% else %}
+                        <span class="muted">Sin mediciones para esta variable.</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+
+                {% endfor %}
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+
+      {% endfor %}
+    </div>
+  {% endfor %}
+
+  {% if observaciones %}
+    <div class="section">
+      <h3>Observaciones</h3>
+      <ol class="obs">
+        {% for o in observaciones %}
+          <li>
+            <strong>
+              {% if o.fecha %}{{ o.fecha|date:"Y-m-d H:i" }}
+              {% elif o.created_at %}{{ o.created_at|date:"Y-m-d H:i" }}
+              {% else %}—{% endif %}
+            </strong>
+            — {{ o.texto|default:o.nombre_comercial|default:"(sin texto)" }}
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  {% endif %}
+
+  <footer>
+    DiCHEM del Ecuador S.A. — Reporte generado automáticamente • Página
+    <span class="pageNumber"></span> de <span class="totalPages"></span>
+  </footer>
+
+  {% if not AS_PDF %}
+  <!-- JS de gráficos (solo en HTML, NO en PDF) -->
+  <script src="{% static 'Reportes/js/reporte_charts.js' %}?v=final"></script>
+  <script>
+    (function(){
+      var SOURCES = [
+        "https://cdn.plot.ly/plotly-2.34.0.min.js",
+        "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.34.0/plotly.min.js",
+        "https://unpkg.com/plotly.js-dist-min@2.34.0/plotly.min.js"
+      ];
+      function startIfReady(){
+        if (window.Plotly) {
+          window.__reportesStart && window.__reportesStart();
+        } else {
+          console.error("[reportes] No fue posible cargar Plotly desde CDN.");
+        }
+      }
+      function tryLoad(i){
+        if (window.Plotly) return startIfReady();
+        if (i >= SOURCES.length) return startIfReady();
+        var s = document.createElement("script");
+        s.src = SOURCES[i];
+        s.async = true;
+        s.onload = startIfReady;
+        s.onerror = function(){ s.remove(); tryLoad(i+1); };
+        document.head.appendChild(s);
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function(){ tryLoad(0); });
+      } else {
+        tryLoad(0);
+      }
+    })();
+  </script>
+  {% endif %}
+</body>
+</html>

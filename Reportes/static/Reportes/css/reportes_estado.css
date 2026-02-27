@@ -1,0 +1,202 @@
+/* static/Reportes/css/reportes_estado.css */
+/* ======================================================================
+   Estilos del Reporte (PDF/Web) — Versión FINAL (logo fácil de escalar)
+   ====================================================================== */
+
+/* ---------- Variables y ajustes generales ---------- */
+:root{
+  --ink:   #111827;   /* texto principal */
+  --muted: #6b7280;   /* texto secundario */
+  --line:  #e5e7eb;   /* bordes */
+  --brand: #d90429;   /* color marca */
+
+  /* === Ajusta SOLO ESTOS dos valores para cambiar el tamaño del logo === */
+  --logo-h-screen: 80px;  /* altura del logo en pantalla (navegador) */
+  --logo-h-print:  60px;  /* altura del logo en PDF/impresión (A4) */
+}
+
+@page { size: A4; margin: 20mm 15mm 20mm 15mm; }
+
+* { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+img { max-width: 100%; height: auto; display: block; }
+.small { font-size: 11px; color: var(--muted); }
+.muted { color: var(--muted); }
+
+/* ======================================================================
+   ENCABEZADO (logo, título, datos cliente y meta)
+   ====================================================================== */
+.header{
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 0 16px;
+  border-bottom: 1.5px solid var(--line);
+}
+
+/* Barra superior de marca (fina) */
+.header::before{
+  content:"";
+  position:absolute;
+  left:-15mm; right:-15mm; top:0; height:4px;
+  background: linear-gradient(90deg, var(--brand), #ef4444 60%, #f97316);
+}
+
+/* Logo escalable (con fallback para motores sin var()) */
+.logo{
+  height: 80px;                    /* fallback para motores sin CSS vars */
+  height: var(--logo-h-screen);    /* tamaño en pantalla (si hay vars) */
+  width: auto;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Bloque de título + metadatos de cliente */
+.brand { min-width: 0; }
+.brand-title{
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: .2px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand-sub{
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 12px;
+  color:#374151;
+}
+.brand-sub .k{ color: var(--muted); }
+.brand-sub strong{ font-weight: 600; }
+
+/* Meta (derecha) */
+.meta{
+  margin-left:auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  text-align:right;
+  font-size: 12px;
+  color:#374151;
+}
+.pill{
+  display:inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  font-size: 13px;
+  color: #374151;
+  background: #fff;
+  line-height: 1;
+}
+
+/* Íconos/imagenes potenciales en meta */
+.meta img,
+.meta svg,
+.meta i,
+.meta .icon,
+.meta .bi,
+.meta .fa {
+  width: 80px;
+  height: 80px;
+  font-size: 26px;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+/* Ajustes para impresión/PDF */
+@media print{
+  .header::before{ -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .logo{
+    height: 60px;                 /* fallback sin vars */
+    height: var(--logo-h-print);  /* tamaño en PDF */
+  }
+  .brand-title{ font-size: 24px; }
+}
+
+/* ======================================================================
+   BADGES de estado
+   ====================================================================== */
+.badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #111827;
+}
+.ok   { background:#d1fae5; border:1px solid #10b981; }     /* Dentro de rango */
+.low  { background:#fee2e2; border:1px solid #ef4444; }     /* Bajo */
+.high { background:#fee2e2; border:1px solid #ef4444; }     /* Alto */
+.na   { background:#e5e7eb; border:1px solid #9ca3af; color:#374151; } /* N/A */
+
+/* ======================================================================
+   TABLAS (cabeceras repetibles y sticky en web)
+   ====================================================================== */
+.table thead { display: table-header-group; }
+.table tfoot { display: table-footer-group; }
+
+.table thead th {
+  background: #f3f4f6;
+  font-weight: 600;
+  color: #111827;
+  text-align: left;
+}
+.table-wrap { max-height: 60vh; overflow: auto; }
+.table-wrap .table thead th { position: sticky; top: 0; z-index: 2; }
+
+@media print {
+  .table-wrap .table thead th { position: static; }
+}
+
+/* Cabecera repetida dentro del <tbody> (opcional) */
+.repeat-head td {
+  background: #f3f4f6;
+  font-weight: bold;
+  border-top: 2px solid #e5e7eb;
+}
+
+/* ======================================================================
+   FOOTER: oculto en web, fijo en PDF
+   ====================================================================== */
+@media screen { footer { display: none; } }
+@media print {
+  footer {
+    display: block;
+    position: fixed;
+    bottom: 10mm; left: 0; right: 0;
+    text-align: center;
+    font-size: 11px;
+    color: #6b7280;
+  }
+}
+
+/* ======================================================================
+   Botón Exportar PDF
+   ====================================================================== */
+.export-actions{
+  margin: 10px 0 6px;
+  display: flex;
+  justify-content: flex-end;
+}
+.btn-pdf{
+  display: inline-flex;
+  align-items: center;
+  background: #111827;
+  color: #fff;
+  border: 1px solid #0f172a;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  text-decoration: none;
+}
+.btn-pdf:hover{ filter: brightness(1.06); }
+@media print{ .export-actions{ display: none; } }
