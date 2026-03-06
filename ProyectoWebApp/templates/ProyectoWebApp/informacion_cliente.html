@@ -2,337 +2,272 @@
 {% load static %}
 
 {% block content %}
-
-<!-- CSS personalizado -->
+<!-- CSS -->
 <link href="{% static 'ProyectoWebApp/css/gestion-slider.css' %}" rel="stylesheet">
 <link href="{% static 'ProyectoWebApp/css/gestion-form.css' %}" rel="stylesheet">
 
-
 <main>
-    <div class="container-fluid">
-        <div class="row">
-            <!-- Columna izquierda -->
-            <div class="col-12 col-md-6 d-flex align-items-center">
-                <!-- Aquí puedes poner un logo o dejar vacío -->
-            </div>
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12 col-md-6 d-flex align-items-center"></div>
 
-            <!-- Columna derecha -->
-            <div class="col-12 col-md-6 d-flex justify-content-end align-items-center p-3">
-                <nav class="d-flex align-items-center gap-3">
-                {% if user.is_authenticated %}
-                    <span class="d-flex align-items-center text-body">
-                    <!-- Icono usuario -->
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18">
-                        <path d="M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm9 11a1 1 0 0 1-2 0v-2a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3v2a1 1 0 0 1-2 0v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2z"/>
-                    </svg>
-                    <span class="ms-2">{{ user.get_full_name|default:user.username }}</span>
-                    </span>
+      <div class="col-12 col-md-6 d-flex justify-content-end align-items-center p-3">
+        <nav class="d-flex align-items-center gap-3">
+          {% if user.is_authenticated %}
+          <a href="#" class="d-flex align-items-center text-decoration-none text-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18">
+              <path
+                d="M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm9 11a1 1 0 0 1-2 0v-2a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3v2a1 1 0 0 1-2 0v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2z" />
+            </svg>
+            <span class="ms-2">{{ user.get_full_name|default:user.username }}</span>
+          </a>
 
-                    <form method="post" action="{% url 'logout' %}" class="d-inline mb-0">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                        Cerrar sesión
-                    </button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'login' %}" class="btn btn-sm btn-outline-primary">Iniciar sesión</a>
-                {% endif %}
-                </nav>
-
-            </div>
-        </div>
+          <form method="post" action="{% url 'logout' %}" class="d-inline mb-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger">Cerrar sesión</button>
+          </form>
+          {% else %}
+          <a href="{% url 'login' %}" class="btn btn-sm btn-outline-primary">Iniciar sesión</a>
+          {% endif %}
+        </nav>
+      </div>
     </div>
+  </div>
 
-    <section>
-        <div class="row">
-            <div>
-                <form id="msform" class="container" autocomplete="off" action="{% url 'create_informacion_cliente' %}" method="POST" enctype="multipart/form-data">
-                    {% csrf_token %}
+  <section>
+    <div class="row">
+      <div>
+        {# ✅ novalidate: elimina el popup nativo “Completa este campo” #}
+        <form id="msform" class="container" autocomplete="off" action="{% url 'create_informacion_cliente' %}"
+          method="POST" novalidate>
+          {% csrf_token %}
 
-                    <!-- Fieldset 1: Datos de la empresa -->
-                    <fieldset class="active">
-                                <div class="container-fluid">
-                                    <div class="row">
-                                        <div class="col-12 col-md-3">
-                                            <aside>
-                                                <a href="#" onclick="document.getElementById('logo_empresa').click(); return false;" class="d-flex flex-column align-items-center text-decoration-none">
-                                                   <img id="preview_logo"
-                                                    src="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}"
-                                                    data-default="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}"
-                                                    alt="Información" width="175" height="175" class="mb-2">
-                                                    <span>Subir imagen</span>
-                                                </a>
-                                                <input type="file" id="logo_empresa" name="logo_empresa" class="d-none" accept="image/*">
-                                            </aside>
-                                        </div>
+          <!-- ====== FIELDSET 1: DATOS EMPRESA ====== -->
+          <fieldset class="active">
+            <div class="container-fluid">
+              <div class="row">
 
-                                        <div class="col-12 col-md-9">
-                                            <!-- Inicio Información de Empresa -->
-                                                <div class="card shadow-lg border-1 rounded-3 tarjeta">
-                                                    <div class="card-header text-white text-center">
-                                                        Datos de la Empresa
-                                                    </div>
-
-                                                    <div class="card-body">
-                                                        <div class="row g-3">
-                                                            <!-- Nombre Comercial -->
-                                                            <div class="col-12 col-sm-6 col-md-4">
-                                                                <label for="nombre_comercial" class="form-label fw-semibold">Nombre Comercial*</label>
-                                                                <input required type="text" id="nombre_comercial" name="nombre_comercial" 
-                                                                    class="form-control custom-input" autocomplete="organization" maxlength="50" 
-                                                                    placeholder="Ej: Mi Empresa S.A.">
-                                                            </div>
-
-                                                            <!-- RUC -->
-                                                            <div class="col-12 col-sm-6 col-md-4">
-                                                                <label for="ruc" class="form-label fw-semibold">RUC*</label>
-                                                                    <input required type="text" id="ruc" name="ruc"
-                                                                        class="form-control custom-input"
-                                                                        inputmode="numeric" pattern="^[0-9]{13}$"
-                                                                        placeholder="Ej: 1790012345001">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            <!-- Fin Información de Empresa -->
-                                            
-                                            <!-- Inicio Ubicacion de Empresa -->
-                                                <div class="card shadow-lg border-1 rounded-3 tarjeta">
-                                                    <div class="card-header text-white text-center">
-                                                        Ubicación de la Empresa
-                                                    </div>
-
-                                                    <div class="card-body">
-                                                        <div class="row g-3">
-                                                            <!-- Provincia -->
-
-                                                            <div class="col-12 col-sm-6 col-md-4">
-                                                                <label for="provincia" class="form-label fw-semibold">Provincia*</label>
-                                                                <select required id="provincia" name="provincia" class="form-select custom-input">
-                                                                    <!-- Opción por defecto, visible pero no seleccionable -->
-                                                                    <option value="" disabled selected>-- Seleccione una Provincia --</option>
-
-                                                                    <!-- Aquí se itera sobre la lista de provincias -->
-                                                                    {% for provincia in provincias %}
-                                                                        <option value="{{ provincia.id }}">{{ provincia.nombre }}</option>
-                                                                    {% endfor %}
-                                                                </select>
-                                                            </div>
-
-
-                                                            <!-- Ciudad -->
-                                                            <div class="col-12 col-sm-6 col-md-4">
-                                                                <label for="ciudad" class="form-label fw-semibold">Ciudad*</label>
-                                                                <input required type="text" id="ciudad" name="ciudad" 
-                                                                    class="form-control custom-input" placeholder="Ciudad" autocomplete="off">
-                                                            </div>
-
-
-                                                            <!-- Dirección -->
-                                                            <div class="col-12 col-sm-6 col-md-4">
-                                                                <label for="direccion" class="form-label fw-semibold">Dirección*</label>
-                                                                <input required type="text" id="direccion" name="direccion" 
-                                                                    class="form-control custom-input" maxlength="50" 
-                                                                    placeholder="Ej: Dirección de empresa" autocomplete="street-address">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            <!-- Fin Información de Empresa -->
-
-                                            <!-- Otra Informacion de Empresa -->
-                                                <div class="card shadow-lg border-1 rounded-3 tarjeta">
-                                                    <div class="card-header text-white text-center">
-                                                        Adicional de la Empresa
-                                                    </div>
-
-                                                    <div class="card-body">
-                                                        <div class="row g-3">
-                                                            <!-- Zona Industrial -->
-                                                            <div class="col-12 col-sm-6 col-md-4">
-                                                                <label for="zona_industrial" class="form-label fw-semibold">Seleccione Zona Industrial*</label>
-                                                                <select required id="zona_industrial" name="zona_industrial" class="form-select custom-input">
-                                                                    <option value="" disabled selected>-- Seleccione Zona --</option>
-                                                                    {% for zona in zonas %}
-                                                                        <option value="{{ zona.id }}">{{ zona.nombre }}</option>
-                                                                    {% endfor %}
-                                                                </select>
-                                                            </div>
-
-                                                            <!-- Tipo de Cliente -->
-                                                                <div class="col-12 col-sm-6 col-md-4">
-                                                                    <label for="tipo_cliente" class="form-label">Tipo Cliente</label>
-                                                                    <select required id="tipo_cliente" name="tipo_cliente" class="form-select custom-input">
-                                                                        <option value="" disabled selected>-- Seleccione Tipo Cliente --</option>
-                                                                        {% for tipo in tipos_cliente %}
-                                                                            <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
-                                                                        {% endfor %}
-                                                                    </select>
-                                                                </div>
-                                                            <!-- Sector Industrial -->
-                                                        <div class="col-12 col-sm-6 col-md-4">
-                                                            <label for="sector_industrial" class="form-label fw-semibold">Sector Industrial*</label>
-                                                            <select required id="sector_industrial" name="sector_industrial" class="form-select custom-input">
-                                                                <option value="" disabled selected>-- Seleccione el Sector --</option>
-                                                                {% for s in sectores %}
-                                                                    <option value="{{ s.id }}">{{ s.nombre }}</option>
-                                                                {% endfor %}
-                                                            </select>
-                                                        </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="card-footer text-end">
-                                                        <input type="button" class="next action-button btn btn-primary px-4" value="Next"/>
-                                                    </div>
-                                                </div>
-                                            <!-- Fin Otra informacion de Empresa -->
-                                        </div>
-                                    </div>
-                                </div>
-                            </fieldset>
-
-
-                    <!-- Fieldset 2: Contactos -->
-                    <fieldset>
-                        <div class="card shadow-lg border-1 rounded-3 tarjeta">
-                            <div class="card-header text-white text-center">Información de Contactos</div>
-                            <div class="card-body">
-                            <div id="contactos-container">
-                            <!-- Agrega contacto-item aquí 👇 -->
-                            <div class="row g-3 align-items-end contacto-item">
-                                <div class="col-12 col-md-3">
-                                <label for="nombre_1" class="form-label fw-semibold">Nombre</label>
-                                <input type="text" id="nombre_1" name="nombre[]" class="form-control mb-1" placeholder="Ej: Juan Perez">
-                                </div>
-                                <div class="col-12 col-md-3">
-                                <label for="cargo_1" class="form-label fw-semibold">Cargo</label>
-                                <input type="text" id="cargo_1" name="cargo[]" class="form-control mb-1" placeholder="Ej: Administrador">
-                                </div>
-                                <div class="col-12 col-md-3">
-                                <label for="telefono_1" class="form-label fw-semibold">Teléfono</label>
-                                <input type="text" id="telefono_1" name="telefono[]" class="form-control mb-1" placeholder="Ej: 096909090">
-                                </div>
-                                <div class="col-12 col-md-3">
-                                <label for="email_1" class="form-label fw-semibold">Email</label>
-                                <input type="email" id="email_1" name="email_contacto[]" class="form-control mb-1" placeholder="usuario@dominio.com">
-                                </div>
-
-                                <!-- Botón eliminar (el JS lo muestra solo en el último) -->
-                                <div class="col-12 mt-2">
-
-                                <button type="button" class="btn btn-danger eliminar-contacto d-none ms-2">
-                                    Eliminar contacto
-                                </button>
-                                </div>
-                            </div>
-                            </div>
-
-                                <div class="mb-3">
-                                    <button type="button" id="agregar-contacto" class="btn btn-secondary px-3">Agregar Contacto</button>
-                                </div>
-
-                                <div class="card-footer text-end">
-                                    <input type="button" class="previous action-button-previous btn btn-secondary px-4" value="Previous"/>
-                                    <input type="button" class="next action-button btn btn-primary px-4" value="Next"/>
-                                </div>
-                            </div>
-                        </div>
-                    </fieldset>
-
-                    <!-- Fieldset 3: Equipos -->
-                    <fieldset>
-                    <div class="card shadow-lg border-1 rounded-3 tarjeta">
-                        <div class="card-header text-white text-center">Agregar Equipos</div>
-
-                        <div class="card-body">
-                        <!-- Contenedor vacío: aquí se insertan las tarjetas -->
-                        <div id="equipos-container"></div>
-
-                        <!-- Botón Agregar -->
-                        <div class="mb-3">
-                            <button type="button" id="agregar-equipo" class="btn btn-secondary px-3">Agregar Equipo</button>
+                <!-- ✅ SIN COLUMNA LOGO -->
+                <div class="col-12">
+                  <div class="card shadow-lg border-1 rounded-3 tarjeta">
+                    <div class="card-header text-white text-center">Datos de la Empresa</div>
+                    <div class="card-body">
+                      <div class="row g-3">
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="nombre_comercial" class="form-label fw-semibold">Nombre Comercial*</label>
+                          <input type="text" id="nombre_comercial" name="nombre_comercial"
+                            class="form-control custom-input" maxlength="50" placeholder="Ej: Mi Empresa S.A.">
                         </div>
 
-                        <!-- Plantilla del equipo -->
-                        <template id="equipo-template">
-                            <div class="equipo-item border rounded p-3 mb-4 shadow-sm">
-                            <div class="row g-2 align-items-start">
-                                <div class="col-12 col-md-6 d-flex justify-content-center">
-                                    <aside class="text-center">
-                                    <img id="preview_equipo_1"
-                                        src="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}"
-                                        data-default="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}"
-                                        alt="Imagen Equipo" width="175" height="175" class="mb-2">
-                                    <small class="text-muted d-block">Imagen según tipo de equipo</small>
-                                    </aside>
-                                </div>
-
-                                <div class="col-12 col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label fw-semibold">Tipo de Equipo*</label>
-                                        <select name="tipo_equipo[]" class="form-select custom-input tipo-equipo-select">
-                                        <option value="" disabled selected>-- Seleccione Tipo de Equipo --</option>
-                                        {% for tipo in tipos_equipo %}
-                                            <option value="{{ tipo.id }}"
-                                                    data-img="{% if tipo.imagen %}{{ tipo.imagen.url }}{% endif %}">
-                                            {{ tipo.nombre }}
-                                            </option>
-                                        {% endfor %}
-                                        </select>
-
-                                </div>
-                                <div class="mb-3">
-                                <label class="form-label fw-semibold">Nombre del Equipo*</label>
-                                <input
-                                    type="text"
-                                    name="equipo[]"
-                                    class="form-control custom-input"
-                                    placeholder="Ej: Caldero #1"
-                                    maxlength="150"
-                                    required
-                                >
-                                </div>
-                                </div>
-                            </div>
-
-                            <div class="card-header text-white text-center bg-secondary mt-3">Análisis de Agua</div>
-                            <table class="table table-bordered align-middle">
-                                <thead class="table-light">
-                                <tr>
-                                    <th>Variable</th>
-                                    <th>Valor Mínimo</th>
-                                    <th>Valor Máximo</th>
-                                </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
-
-                            <div class="mt-2 text-start">
-                                <button type="button" class="btn btn-danger eliminar-equipo">Eliminar equipo</button>
-                            </div>
-                            </div>
-                        </template>
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="ruc" class="form-label fw-semibold">RUC*</label>
+                          <input type="text" id="ruc" name="ruc" class="form-control custom-input" inputmode="numeric"
+                            pattern="^[0-9]{13}$" placeholder="Ej: 1790012345001">
                         </div>
-
-                        <!-- Footer SIEMPRE abajo -->
-                        <div class="card-footer text-end">
-                        <input type="button" class="previous action-button-previous btn btn-secondary px-4" value="Previous"/>
-                        <button type="submit" id="btn-guardar" class="btn btn-primary px-4" formnovalidate>
-                            Guardar
-                        </button>
-                        </div>
+                      </div>
                     </div>
-                    </fieldset>
-                </form>
-        </div>
-    </section>
+                  </div>
+
+                  <div class="card shadow-lg border-1 rounded-3 tarjeta">
+                    <div class="card-header text-white text-center">Ubicación de la Empresa</div>
+                    <div class="card-body">
+                      <div class="row g-3">
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="provincia" class="form-label fw-semibold">Provincia*</label>
+                          <select id="provincia" name="provincia" class="form-select custom-input">
+                            <option value="" selected disabled>-- Seleccione una Provincia --</option>
+                            {% for provincia in provincias %}
+                            <option value="{{ provincia.id }}">{{ provincia.nombre }}</option>
+                            {% endfor %}
+                          </select>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="ciudad" class="form-label fw-semibold">Ciudad*</label>
+                          <input type="text" id="ciudad" name="ciudad" class="form-control custom-input"
+                            placeholder="Ciudad">
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="direccion" class="form-label fw-semibold">Dirección*</label>
+                          <input type="text" id="direccion" name="direccion" class="form-control custom-input"
+                            maxlength="50" placeholder="Ej: Dirección de empresa">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card shadow-lg border-1 rounded-3 tarjeta">
+                    <div class="card-header text-white text-center">Adicional de la Empresa</div>
+                    <div class="card-body">
+                      <div class="row g-3">
+
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="zona_industrial" class="form-label fw-semibold">Seleccione Zona
+                            Industrial*</label>
+                          <select id="zona_industrial" name="zona_industrial" class="form-select custom-input">
+                            <option value="" selected disabled>-- Seleccione Zona --</option>
+                            {% for zona in zonas %}
+                            <option value="{{ zona.id }}">{{ zona.nombre }}</option>
+                            {% endfor %}
+                          </select>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="tipo_cliente" class="form-label">Tipo Cliente</label>
+                          <select id="tipo_cliente" name="tipo_cliente" class="form-select custom-input">
+                            <option value="" selected disabled>-- Seleccione Tipo Cliente --</option>
+                            {% for tipo in tipos_cliente %}
+                            <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
+                            {% endfor %}
+                          </select>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-md-4">
+                          <label for="sector_industrial" class="form-label fw-semibold">Sector Industrial*</label>
+                          <select id="sector_industrial" name="sector_industrial" class="form-select custom-input">
+                            <option value="" selected disabled>-- Seleccione el Sector --</option>
+                            {% for s in sectores %}
+                            <option value="{{ s.id }}">{{ s.nombre }}</option>
+                            {% endfor %}
+                          </select>
+                        </div>
+
+                      </div>
+                    </div>
+
+                    <div class="card-footer text-end">
+                      <input type="button" class="next action-button btn btn-primary px-4" value="Next" />
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- ====== FIELDSET 2: CONTACTOS ====== -->
+          <fieldset>
+            <div class="card shadow-lg border-1 rounded-3 tarjeta">
+              <div class="card-header text-white text-center">Información de Contactos</div>
+              <div class="card-body">
+
+                <div id="contactos-container">
+                  <div class="row g-3 align-items-end contacto-item">
+                    <div class="col-12 col-md-3">
+                      <label class="form-label fw-semibold">Nombre</label>
+                      <input type="text" name="nombre[]" class="form-control mb-1" placeholder="Ej: Juan Perez">
+                    </div>
+                    <div class="col-12 col-md-3">
+                      <label class="form-label fw-semibold">Cargo</label>
+                      <input type="text" name="cargo[]" class="form-control mb-1" placeholder="Ej: Administrador">
+                    </div>
+                    <div class="col-12 col-md-3">
+                      <label class="form-label fw-semibold">Teléfono</label>
+                      <input type="text" name="telefono[]" class="form-control mb-1" placeholder="Ej: 096909090">
+                    </div>
+                    <div class="col-12 col-md-3">
+                      <label class="form-label fw-semibold">Email</label>
+                      <input type="email" name="email_contacto[]" class="form-control mb-1"
+                        placeholder="usuario@dominio.com">
+                    </div>
+
+                    <div class="col-12 mt-2">
+                      <button type="button" class="btn btn-danger eliminar-contacto d-none ms-2">Eliminar
+                        contacto</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <button type="button" id="agregar-contacto" class="btn btn-secondary px-3">Agregar Contacto</button>
+                </div>
+
+                <div class="card-footer text-end">
+                  <input type="button" class="previous action-button-previous btn btn-secondary px-4"
+                    value="Previous" />
+                  <input type="button" class="next action-button btn btn-primary px-4" value="Next" />
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- ====== FIELDSET 3: EQUIPOS ====== -->
+          <fieldset>
+            <div class="card shadow-lg border-1 rounded-3 tarjeta">
+              <div class="card-header text-white text-center">Agregar Equipos</div>
+
+              <div class="card-body">
+                <div id="equipos-container"></div>
+
+                <div class="mb-3">
+                  <button type="button" id="agregar-equipo" class="btn btn-secondary px-3">Agregar Equipo</button>
+                </div>
+
+                <template id="equipo-template">
+                  <div class="equipo-item border rounded p-3 mb-4 shadow-sm">
+                    <input type="hidden" name="equipo_id[]" value="">
+
+                    <div class="row g-2 align-items-start">
+                      <div class="col-12 col-md-6 d-flex justify-content-center">
+                        <aside class="text-center">
+                          <img id="preview_equipo_1" src="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}"
+                            data-default="{% static 'ProyectoWebApp/vendor/icons/picture2.svg' %}" alt="Imagen Equipo"
+                            width="175" height="175" class="mb-2">
+                          <small class="text-muted d-block">Imagen según tipo de equipo</small>
+                        </aside>
+                      </div>
+
+                      <div class="col-12 col-md-6">
+                        <div class="mb-3">
+                          <label class="form-label fw-semibold">Tipo de Equipo</label>
+                          <select name="tipo_equipo[]" class="form-select custom-input tipo-equipo-select">
+                            <option value="" selected disabled>-- Seleccione Tipo de Equipo --</option>
+                            {% for tipo in tipos_equipo %}
+                            <option value="{{ tipo.id }}"
+                              data-img="{% if tipo.imagen %}{{ tipo.imagen.url }}{% endif %}">
+                              {{ tipo.nombre }}
+                            </option>
+                            {% endfor %}
+                          </select>
+                        </div>
+
+                        <div class="mb-3">
+                          <label class="form-label fw-semibold">Nombre del Equipo</label>
+                          <input type="text" name="equipo[]" class="form-control custom-input"
+                            placeholder="Ej: Caldero #1" maxlength="150">
+                        </div>
+                      </div>
+                    </div>
+
+
+
+                    <div class="mt-2 text-start">
+                      <button type="button" class="btn btn-danger eliminar-equipo">Eliminar equipo</button>
+                    </div>
+                  </div>
+                </template>
+
+              </div>
+
+
+              <div class="card-footer text-end">
+                <input type="button" class="previous action-button-previous btn btn-secondary px-4" value="Previous" />
+                <button type="submit" id="btn-guardar" class="btn btn-primary px-4">Guardar</button>
+              </div>
+
+            </div>
+          </fieldset>
+
+        </form>
+      </div>
+    </div>
+  </section>
 </main>
 
 <!-- Scripts -->
 <script src="{% static 'ProyectoWebApp/js/multistep.js' %}"></script>
 <script src="{% static 'ProyectoWebApp/js/agregar_contacto.js' %}"></script>
 <script src="{% static 'ProyectoWebApp/js/agregar_equipo.js' %}"></script>
-<script src="{% static 'ProyectoWebApp/js/reemplazar_imagen.js' %}"></script>
-
+{# ✅ ya NO necesitas reemplazar_imagen.js si no usas logo #}
 {% endblock %}

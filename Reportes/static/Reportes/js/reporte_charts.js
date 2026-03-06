@@ -1,197 +1,270 @@
-// static/Reportes/js/reporte_charts.js
 (function () {
-  // -----------------------------
-  // Utils
-  // -----------------------------
-  function $(sel, root) {
+  function $all(sel, root) {
     return Array.prototype.slice.call((root || document).querySelectorAll(sel));
   }
 
-  // Lee <script type="application/json" id="{chartId}-data">...</script>
-  function readSeriesFromScript(containerEl) {
-    var tag = document.getElementById(containerEl.id + '-data');
-    if (!tag || tag.tagName !== 'SCRIPT') return [];
-    try { return JSON.parse(tag.textContent || '[]'); } catch (e) { return []; }
-  }
-
-  // Acepta "YYYY-MM-DD" o "YYYY-MM-DD HH:mm" (sin zona). Si viene Date/ts, formatea en local.
-  function toLocalDateStr(x) {
-    if (!x) return null;
-    if (typeof x === 'string') {
-      // Plotly acepta "YYYY-MM-DD" y "YYYY-MM-DDTHH:mm"
-      return x.indexOf('T') >= 0 ? x : x.replace(' ', 'T');
-    }
-    try {
-      var d = new Date(x);
-      if (isNaN(d.getTime())) return null;
-      var pad = function (n) { return String(n).padStart(2, '0'); };
-      return (
-        d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
-        'T' + pad(d.getHours()) + ':' + pad(d.getMinutes())
-      );
-    } catch (_) { return null; }
-  }
-
-  // -----------------------------
-  // Escalas (Auto / Diario / Semanal)
-  // -----------------------------
-  function setScale(gd, scale) {
-    var ops = { 'xaxis.dtick': null };
-    if (scale === 'daily')   ops['xaxis.dtick'] = 24 * 60 * 60 * 1000;   // 1 día
-    if (scale === 'weekly')  ops['xaxis.dtick'] = 7 * 24 * 60 * 60 * 1000; // 7 días
-    Plotly.relayout(gd, ops);
-  }
-
-  function activate(btn) {
-    var container = btn.closest('.chart-card');
-    $('.btn-scale', container).forEach(function (b) { b.classList.remove('active'); });
-    btn.classList.add('active');
-  }
-
-  // -----------------------------
-  // Card principal (si tu template la usa)
-  // -----------------------------
-  function renderCard(card) {
-    var figStr = card.getAttribute('data-chart') || '{}';
-    var fig;
-    try { fig = JSON.parse(figStr); } catch (e) { fig = {}; }
-    fig = fig || {};
-    fig.data = Array.isArray(fig.data) ? fig.data : [];
-    fig.layout = (fig.layout && typeof fig.layout === 'object') ? fig.layout : {};
-
-    var div = $('.chart', card)[0];
-    if (!div) return;
-
-    fig.layout = Object.assign({
-      paper_bgcolor: 'white',
-      plot_bgcolor: 'white',
-      hovermode: 'x unified',
-      margin: { l: 70, r: 20, t: 20, b: 80 },
-      xaxis: { type: 'date', tickformat: '%Y-%m-%d' },
-      yaxis: { fixedrange: true },
-      dragmode: 'pan',               // Pan activo por defecto
-      showlegend: true
-    }, fig.layout);
-
-    var config = {
-      displayModeBar: true,
-      scrollZoom: true,
-      displaylogo: false,
-      modeBarButtonsToRemove: ['select2d', 'lasso2d', 'hoverClosestCartesian', 'hoverCompareCartesian']
-    };
-
-    Plotly.newPlot(div, fig.data, fig.layout, config);
-
-    // Botones de escala
-    $('.btn-scale', card).forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        activate(btn);
-        setScale(div, btn.getAttribute('data-scale'));
-      });
+  function qs(params) {
+    var s = [];
+    Object.keys(params).forEach(function (k) {
+      var v = params[k];
+      if (v === null || typeof v === "undefined" || v === "") return;
+      s.push(encodeURIComponent(k) + "=" + encodeURIComponent(String(v)));
     });
+    return s.join("&");
   }
 
-  // -----------------------------
-  // Gráficos por variable
-  // -----------------------------
-  function renderVarChart(el) {
-    var raw = readSeriesFromScript(el) || [];
-    var xs = [], ys = [];
+  function getApiUrl() {
+    return window.REPORTES_API_GRAFICO || null;
+  }
 
-    for (var i = 0; i < raw.length; i++) {
-      var p = raw[i] || {};
-      var xRaw = p.x != null ? p.x : p.fecha;
-      var yRaw = (typeof p.y !== 'undefined') ? p.y : p.valor;
+  function numOrNull(x) {
+    var n = Number(x);
+    return Number.isFinite(n) ? n : null;
+  }
 
-      var x = toLocalDateStr(xRaw);
-      var y = (yRaw === null || typeof yRaw === 'undefined') ? null : Number(yRaw);
+  function ensureMinHeight(el, px) {
+    try {
+      var h = el.getBoundingClientRect().height;
+      if (!h || h < px) el.style.height = px + "px";
+    } catch (e) {}
+  }
 
-      if (x && y !== null && !Number.isNaN(y)) {
-        xs.push(String(x));
-        ys.push(y);
-      }
+  function renderVarChart(el, payload) {
+    var labels = Array.isArray(payload.labels) ? payload.labels : [];
+    var values = Array.isArray(payload.values) ? payload.values : [];
+
+    var xs = [];
+    var ys = [];
+    for (var i = 0; i < labels.length; i++) {
+      var x = labels[i];
+      if (!x) continue;
+      xs.push(String(x));
+      ys.push(numOrNull(values[i]));
     }
 
-    var vmin = parseFloat(el.getAttribute('data-vmin'));
-    var vmax = parseFloat(el.getAttribute('data-vmax'));
-    var hasMin = !Number.isNaN(vmin);
-    var hasMax = !Number.isNaN(vmax);
-    var title = el.getAttribute('data-title') || '';
+    var hasNumber = false;
+    for (var k = 0; k < ys.length; k++) {
+      if (ys[k] !== null) { hasNumber = true; break; }
+    }
+    if (!xs.length || !hasNumber) {
+      el.innerHTML = '<div style="color:#999;font-size:12px;">Sin datos para el rango.</div>';
+      return;
+    }
+
+    var vmin = numOrNull(payload.min);
+    var vmax = numOrNull(payload.max);
+    var hasMin = vmin !== null;
+    var hasMax = vmax !== null;
+
+    var title = el.getAttribute("data-var-label") || payload.var || "";
+
+    // Colores (como tu ejemplo)
+    var COLOR_SERIE = "#1b7f2a"; // verde
+    var COLOR_MIN   = "#d62828"; // rojo
+    var COLOR_MAX   = "#21b6c7"; // celeste
+
+    // evita que se aplaste (leyenda arriba)
+    ensureMinHeight(el, 260);
 
     var traces = [];
 
-    // Banda min–max (simplificada a 2 trazas)
-    if (xs.length && hasMin && hasMax) {
-      // 1) Línea superior (Max)
+    // Serie principal (valores)
+    traces.push({
+      x: xs,
+      y: ys,
+      type: "scatter",
+      mode: "lines+markers",
+      name: title || "Valores",
+      marker: { size: 6, symbol: "square", color: COLOR_SERIE },
+      line: { width: 2, color: COLOR_SERIE },
+      connectgaps: false,
+      hovertemplate: "%{x}<br>%{y}<extra></extra>"
+    });
+
+    // MIN (círculo) en cada fecha
+    if (hasMin) {
+      var yMin = xs.map(function () { return vmin; });
       traces.push({
-        x: xs, y: xs.map(function () { return vmax; }),
-        mode: 'lines', name: 'Max', line: { width: 2 }
-      });
-      // 2) Línea inferior (Min) con relleno hasta la previa (Max)
-      traces.push({
-        x: xs, y: xs.map(function () { return vmin; }),
-        mode: 'lines',
-        name: 'Rango (min–max)',
-        fill: 'tonexty',
-        fillcolor: 'rgba(0,188,212,0.10)',
-        line: { width: 0.5 },
-        hoverinfo: 'skip'
+        x: xs,
+        y: yMin,
+        type: "scatter",
+        mode: "lines+markers",
+        name: "Valor mínimo",
+        line: { width: 2, dash: "dot", color: COLOR_MIN },
+        marker: { size: 7, symbol: "circle", color: COLOR_MIN },
+        hoverinfo: "skip"
       });
     }
 
-    // Serie principal
-    traces.push({
-      x: xs, y: ys, mode: 'lines+markers',
-      name: title || el.id,
-      marker: { size: 6 }, line: { width: 2 },
-      hovertemplate: '%{x|%Y-%m-%d %H:%M}<br>%{y}<extra></extra>'
-    });
+    // MAX (triángulo) en cada fecha
+    if (hasMax) {
+      var yMax = xs.map(function () { return vmax; });
+      traces.push({
+        x: xs,
+        y: yMax,
+        type: "scatter",
+        mode: "lines+markers",
+        name: "Valor máximo",
+        line: { width: 2, dash: "dot", color: COLOR_MAX },
+        marker: { size: 8, symbol: "triangle-up", color: COLOR_MAX },
+        hoverinfo: "skip"
+      });
+    }
 
-    // Puntos fuera de rango
-    if (xs.length && (hasMin || hasMax)) {
+    // Fuera de rango: puntos rojos con texto
+    if (hasMin || hasMax) {
       var xo = [], yo = [], to = [];
       for (var j = 0; j < ys.length; j++) {
         var yy = ys[j];
+        if (yy === null) continue;
         if ((hasMin && yy < vmin) || (hasMax && yy > vmax)) {
-          xo.push(xs[j]); yo.push(yy); to.push(Number(yy).toFixed(3));
+          xo.push(xs[j]);
+          yo.push(yy);
+          to.push(String(yy));
         }
       }
       if (xo.length) {
         traces.push({
-          x: xo, y: yo, mode: 'markers+text', name: 'Fuera de rango',
-          marker: { size: 9 },
-          text: to, textposition: 'top center',
-          hovertemplate: '%{x|%Y-%m-%d %H:%M}<br>%{y}<extra>Fuera de rango</extra>'
+          x: xo,
+          y: yo,
+          type: "scatter",
+          mode: "markers+text",
+          name: "Fuera de rango",
+          marker: { size: 8, color: COLOR_MIN },
+          text: to,
+          textposition: "top center",
+          hovertemplate: "%{x}<br>%{y}<extra>Fuera de rango</extra>"
         });
       }
     }
 
+    var h = 260;
+    try {
+      h = Math.max(260, Math.round(el.getBoundingClientRect().height || 260));
+    } catch (e) {}
+
     var layout = {
-      margin: { l: 60, r: 20, t: 28, b: 60 },
-      hovermode: 'x unified',
-      xaxis: { title: 'Fecha', type: 'date', tickformat: '%Y-%m-%d' },
-      yaxis: { fixedrange: true },
-      dragmode: 'pan',          // Pan activo por defecto
-      showlegend: true
+      height: h,
+      margin: { l: 55, r: 12, t: 35, b: 90 },
+
+      paper_bgcolor: "white",
+      plot_bgcolor: "white",
+      showlegend: true,
+      hovermode: false,
+      dragmode: false,
+
+      // Leyenda arriba con marco negro y separación (no se monta con el borde)
+      legend: {
+        orientation: "h",
+        x: 0.5,
+        xanchor: "center",
+        y: 1.25,
+        yanchor: "top",
+        bgcolor: "rgba(255,255,255,0.98)",
+        bordercolor: "black",
+        borderwidth: 1
+      },
+
+      // Marco negro REAL (rectángulo alrededor del área del gráfico)
+      shapes: [
+        {
+          type: "rect",
+          xref: "paper",
+          yref: "paper",
+          x0: 0,
+          y0: 0,
+          x1: 1,
+          y1: 1,
+          line: { color: "black", width: 1 },
+          fillcolor: "rgba(0,0,0,0)"
+        }
+      ],
+
+      xaxis: {
+        title: "Fecha",
+        type: "category",
+        tickangle: -90,
+        tickfont: { size: 9 },
+        showgrid: true,
+        gridcolor: "rgba(0,0,0,0.15)",
+        showline: true,
+        linecolor: "black",
+        linewidth: 1,
+        mirror: true
+      },
+
+      yaxis: {
+        showgrid: true,
+        gridcolor: "rgba(0,0,0,0.15)",
+        showline: true,
+        linecolor: "black",
+        linewidth: 1,
+        mirror: true,
+        fixedrange: true
+      }
     };
-    if (title) layout.title = { text: title, x: 0.02, xanchor: 'left', font: { size: 13 } };
 
-    Plotly.newPlot(el, traces, layout, {
-      displayModeBar: false,    // Limpio para reporte
-      responsive: true
+    Plotly.newPlot(el, traces, layout, { displayModeBar: false, responsive: true });
+  }
+
+  function renderVarChartFromApi(el) {
+    var api = getApiUrl();
+    if (!api) {
+      el.innerHTML = '<div style="color:#999;font-size:12px;">No hay URL de API (REPORTES_API_GRAFICO).</div>';
+      return;
+    }
+
+    var equipoId = el.getAttribute("data-equipo-id");
+    var muestraId = el.getAttribute("data-muestra-id");
+    var varCode = el.getAttribute("data-var-code");
+    var fi = el.getAttribute("data-fi");
+    var ff = el.getAttribute("data-ff");
+
+    if (!equipoId || !varCode) {
+      el.innerHTML = '<div style="color:#999;font-size:12px;">Faltan datos del gráfico.</div>';
+      return;
+    }
+
+    var url = api + "?" + qs({
+      equipo_id: equipoId,
+      var: varCode,
+      var_code: varCode,
+      muestra_id: muestraId,
+      fi: fi,
+      ff: ff
     });
+
+    fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          el.innerHTML = '<div style="color:#999;font-size:12px;">Sin datos para graficar.</div>';
+          return;
+        }
+        renderVarChart(el, data);
+      })
+      .catch(function () {
+        el.innerHTML = '<div style="color:#999;font-size:12px;">Error cargando datos del gráfico.</div>';
+      });
   }
 
-  // -----------------------------
-  // Arranque
-  // -----------------------------
   function start() {
-    // Cards “principales” (si existen en el template)
-    $('.chart-card').forEach(renderCard);
-    // Gráficos por variable
-    $('.var-chart').forEach(renderVarChart);
+    var charts = $all(".var-chart");
+    if (!charts.length) return;
+
+    if (typeof Plotly === "undefined") {
+      charts.forEach(function (el) {
+        el.innerHTML = '<div style="color:#a00;font-size:12px;">Plotly NO cargó (CDN bloqueado o script no llegó).</div>';
+      });
+      return;
+    }
+
+    charts.forEach(renderVarChartFromApi);
   }
 
-  // Exponer start para que el HTML lo invoque tras cargar Plotly (CDN)
-  window.__reportesStart = start;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
 })();

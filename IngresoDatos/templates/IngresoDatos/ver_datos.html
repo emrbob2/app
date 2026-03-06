@@ -1,7 +1,7 @@
-{# IngresoDatos/templates/IngresoDatos/ver_datos.html #}
 {% extends "ProyectoWebApp/base.html" %}
 {% load static %}
 {% block content %}
+
 <link href="{% static 'ProyectoWebApp/css/gestion-slider.css' %}?v=1" rel="stylesheet">
 <link href="{% static 'ProyectoWebApp/css/gestion-form.css' %}?v=1" rel="stylesheet">
 
@@ -15,7 +15,6 @@
           <nav class="d-flex align-items-center gap-3">
             {% if user.is_authenticated %}
               <a href="#" class="d-flex align-items-center text-decoration-none text-primary">
-                <!-- Icono usuario -->
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18">
                   <path d="M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm9 11a1 1 0 0 1-2 0v-2a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3v2a1 1 0 0 1-2 0v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2z"/>
                 </svg>
@@ -38,55 +37,40 @@
   </section>
 
   <!-- Form -->
-<form id="msform" method="post" action="{% url 'IngresoDatos:guardar_mediciones' cliente.id %}">
+  <form id="msform" method="post" action="{% url 'IngresoDatos:guardar_mediciones' cliente.id %}">
     {% csrf_token %}
+    <input type="hidden" name="keep_pairs" id="keepPairs" value="[]">
 
-    <!-- ===================== INFO CLIENTE + EQUIPOS ===================== -->
+    <!-- ===================== INFO CLIENTE ===================== -->
     <fieldset class="active">
       <section class="container-fluid">
         <div class="row">
           <div class="col-12">
             <div class="card shadow-lg border-1 rounded-3 tarjeta">
-              <div class="card-header text-white bg-danger text-center">
-                <h2 class="mb-0">Información de <b>Cliente</b></h2>
-              </div>
+              <div class="d-flex justify-content-between align-items-center flex-wrap">
 
-              <div class="card-body">
-                <div class="row g-3 align-items-center">
-                  <!-- Cliente -->
-                  <div class="col-12 col-md-6">
-                    <div class="d-flex align-items-center flex-wrap gap-2">
-                      <span class="form-label fw-semibold mb-0">Cliente:</span>
-                      <span class="as-label h4 mb-0">{{ cliente.nombre }}</span>
-                    </div>
-                  </div>
+                <!-- Cliente -->
+                <div class="d-flex align-items-center gap-2">
+                  <span class="text-muted small">Cliente</span>
+                  <span class="fw-bold fs-5 text-dark">
+                    {{ cliente.nombre }}
+                  </span>
 
-                  <!-- Fecha/hora servidor (render estático de Django) -->
-                  <div class="col-12 col-md-6 d-flex align-items-center gap-2 justify-content-md-end">
-                    <span class="form-label fw-semibold mb-0">Fecha y hora (servidor):</span>
-                    <span id="server-clock" class="as-label h5 mb-0"
-                          data-epoch="{% now 'U' %}"
-                          data-tz="{% now 'O' %}">
-                      {% now "d/m/Y H:i:s" %}
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Valores ocultos para submit -->
-                <input type="hidden" name="nombre_comercial" value="{{ cliente.nombre }}">
-                <input type="hidden" name="fecha" value="{% now 'Y-m-d' %}">
-
-                <!-- Equipos del cliente -->
-                <hr class="my-4">
-                <div class="d-flex align-items-center justify-content-between">
-                  <h4 class="mb-0">Equipos del cliente</h4>
-                  <span class="badge bg-secondary">
-                    {{ equipos_payload|length }} equipo{{ equipos_payload|length|pluralize }}
+                  <span class="badge bg-primary ms-2">
+                    {{ equipos|length }} equipo{{ equipos|length|pluralize }}
                   </span>
                 </div>
 
-                {{ equipos_payload|json_script:"equipos-json" }}
-                <div id="equipos-wrapper" class="mt-3"></div>
+                <!-- Fecha -->
+                <div class="text-end">
+                  <div class="text-muted small">Fecha y hora</div>
+                  <div id="server-clock" class="fw-semibold"
+                      data-epoch="{% now 'U' %}"
+                      data-tz="{% now 'O' %}">
+                    {% now "d/m/Y H:i:s" %}
+                  </div>
+                </div>
+
               </div>
 
               <div class="card-footer text-end"></div>
@@ -102,47 +86,55 @@
         <div class="row">
           <div class="col-12">
             <div class="card shadow-lg border-1 rounded-3 tarjeta">
-              <div class="card-header text-white bg-danger text-center">
-                <h2 class="mb-0">Ingreso de <b>Datos</b></h2>
+
+              <div class="card-header text-white bg-danger">
+                <div class="d-flex align-items-center justify-content-between">
+                  <h2 class="mb-0">Ingreso de <b>Datos</b></h2>
+
+                  <!-- Botones + / - -->
+                  <div class="d-flex align-items-center gap-2">
+                    <button type="button" id="btn-add-analisis" class="btn btn-light btn-sm" title="Agregar">+</button>
+                    <button type="button" id="btn-del-analisis" class="btn btn-light btn-sm" title="Quitar">–</button>
+                  </div>
+                </div>
               </div>
 
               <div class="card-body">
-                <!-- Contenedor de análisis -->
-                <div id="analisis-container"></div>
+                <div id="analisis-container" class="analisis-row"></div>
 
-                <!-- Plantilla de un análisis -->
+                <!-- Plantilla de un análisis (NO TOCAR names: tu JS depende de esto) -->
                 <template id="tpl-analisis">
-                  <div class="analisis-item border rounded p-3 mb-4">
+                  <div class="analisis-item border rounded p-3 mb-4" data-analisis-item>
                     <div class="d-flex justify-content-between align-items-center mb-2">
                       <div class="fw-semibold">
                         Análisis de Agua
                         <span class="badge bg-secondary ms-1">#<span class="analisis-idx">1</span></span>
                       </div>
-                      <button type="button" class="btn btn-outline-danger btn-sm btn-del-analisis">
-                        Eliminar análisis
-                      </button>
                     </div>
-                    <!-- NUEVO: fila con 2 selects -->
-<!-- dentro de #tpl-analisis -->
-<div class="row g-2 mb-3">
-  <div class="col-12 col-md-6">
-    <label class="form-label fw-semibold" data-role="lbl-tipo-equipo">Tipo de equipo</label>
-    <select name="tipo_equipo_global" class="form-select" data-role="sel-tipo-equipo">
-      {% for t in tipos_equipo %}
-        <option value="{{ t.id }}">{{ t.nombre }}</option>
-      {% endfor %}
-    </select>
-  </div>
 
-  <div class="col-12 col-md-6">
-    <label class="form-label fw-semibold" data-role="lbl-tipo-muestra">Tipo de muestra</label>
-    <select name="tipo_muestra_global" class="form-select" data-role="sel-tipo-muestra">
-      {% for tm in tipos_muestra %}
-        <option value="{{ tm.id }}">{{ tm.nombre }}</option>
-      {% endfor %}
-    </select>
-  </div>
-</div>
+                    <!-- Equipo + Tipo de muestra -->
+                    <div class="row g-2 mb-3">
+                      <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold" data-role="lbl-equipo">Equipo</label>
+                        <select name="equipo_global" class="form-select" data-role="sel-equipo">
+                          {% for eq in equipos %}
+                            <option value="{{ eq.id }}">
+                              {{ eq.nombre }}{% if eq.tipo %} ({{ eq.tipo.nombre }}){% endif %}
+                            </option>
+                          {% endfor %}
+                        </select>
+                      </div>
+
+                      <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold">Tipo de muestra</label>
+                        <!-- ✅ agregado data-role="sel-muestra" (NO rompe nada) -->
+                        <select name="tipo_muestra_global" class="form-select" data-role="sel-muestra">
+                          {% for tm in tipos_muestra %}
+                            <option value="{{ tm.id }}">{{ tm.nombre }}</option>
+                          {% endfor %}
+                        </select>
+                      </div>
+                    </div>
 
                     <table class="table table-bordered align-middle mb-0">
                       <thead class="table-light">
@@ -154,72 +146,185 @@
                       <tbody></tbody>
                     </table>
                   </div>
-                </template>        
+                </template>
+
+                <!-- ===================== OBSERVACIONES ===================== -->
+                <div class="card mt-4" id="obsEditorCard">
+                  <div class="card-body">
+                    <h5 class="card-title mb-3">Observaciones y recomendaciones</h5>
+
+                    <input type="hidden" name="obs_id" id="obsId" value="">
+
+                    <textarea id="obsText"
+                              name="observacion_text"
+                              rows="3"
+                              class="form-control"
+                              placeholder="Escribe tu observación..."></textarea>
+
+                    <div class="form-text">Se guardará al presionar <b>Guardar</b>.</div>
+
+                    <div class="mt-2" id="editBar" style="display:none;">
+                      <span class="badge bg-warning text-dark me-2" id="editLabel">Editando historial</span>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" id="btnCancelarEdicion">
+                        Cancelar edición
+                      </button>
+                    </div>
+
+                  </div>
+                </div>
               </div>
 
-
-<!-- ===================== OBSERVACIONES ===================== -->
-<div class="card mt-4">
-  <div class="card-body">
-    <h5 class="card-title mb-3">Observaciones</h5>
-
-    <label for="obsText" class="form-label">Agregar comentario</label>
-    <textarea id="obsText"
-              name="observacion_text"
-              rows="3"
-              class="form-control"
-              placeholder="Escribe tu observación..."></textarea>
-    <div class="form-text">Se guardará al presionar <b>Guardar</b>.</div>
-  </div>
-
-  <div class="card-footer">
-    <div class="d-flex align-items-center justify-content-between">
-      <div class="fw-semibold">Historial</div>
-      <span class="badge bg-secondary">{{ obs_count|default:0 }}</span>
-    </div>
-
-    <div id="obsList" class="mt-3">
-      {% if observaciones %}
-        {% for o in observaciones %}
-          <div class="border-start border-3 ps-3 py-2 mb-2" style="border-left-color:#0d6efd;">
-            <div class="small text-muted">
-              {{ o.created_at|date:"d/m/Y H:i:s" }}
-              — {{ o.created_by.get_full_name|default:o.created_by.username|default:"Usuario" }}
-              {% if o.equipo %} • Equipo: {{ o.equipo.nombre }}{% endif %}
-            </div>
-            <div>{{ o.texto|linebreaksbr }}</div>
-          </div>
-        {% endfor %}
-      {% else %}
-        <div class="text-muted fst-italic">Sin observaciones aún.</div>
-      {% endif %}
-    </div>
-  </div>
-</div>
-
-
-
-              </div>
               <div class="card-footer d-flex justify-content-end gap-2">
-                <button type="button" id="btn-add-analisis" class="btn btn-secondary">
-                  Agregar análisis
-                </button>
-                <button type="submit" class="btn btn-primary">
-                  Guardar
-                </button>
+                <button type="submit" class="btn btn-primary">Guardar</button>
               </div>
-            </div>
+
+            </div> <!-- /card principal -->
           </div>
         </div>
       </section>
     </fieldset>
   </form>
+  <!-- ✅ FIN msform (historial va fuera para evitar forms anidados) -->
 
-  <!-- ===================== SCRIPTS (ARCHIVOS SEPARADOS) ===================== -->
-<script src="{% static 'IngresoDatos/js/ver_datos_equipos.js' %}?v=12"></script>
-<script src="{% static 'IngresoDatos/js/analisis_agua_clone.js' %}?v=1"></script>
+  <!-- ===================== HISTORIAL (FUERA DEL FORM PRINCIPAL) ===================== -->
+  {% if user.is_staff or user.is_superuser %}
+    <section class="container-fluid">
+      <div class="row">
+        <div class="col-12">
+          <!-- Mantengo la estética con tarjeta -->
+          <div class="card shadow-lg border-1 rounded-3 tarjeta mt-3">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between">
+                <div class="fw-semibold">Historial</div>
+                <span class="badge bg-secondary">{{ obs_count|default:0 }}</span>
+              </div>
 
+              <div id="obsList" class="mt-3">
+                {% if observaciones %}
+                  {% for o in observaciones %}
+                    <div class="border-start border-3 ps-3 py-2 mb-2" style="border-left-color:#0d6efd;">
+                      <div class="small text-muted d-flex justify-content-between align-items-center">
+                        <div>
+                          {{ o.created_at|date:"d/m/Y H:i:s" }}
+                          — {{ o.created_by.get_full_name|default:o.created_by.username|default:"Usuario" }}
+                          {% if o.equipo %} • Equipo: {{ o.equipo.nombre }}{% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                          <button type="button"
+                                  class="btn btn-sm btn-outline-primary btnEditObs"
+                                  data-id="{{ o.id }}"
+                                  data-html="{{ o.texto|escape }}">
+                            Editar
+                          </button>
+
+                          <form method="post"
+                                action="{% url 'IngresoDatos:eliminar_observacion' cliente.id o.id %}"
+                                class="d-inline"
+                                onsubmit="return confirm('¿Eliminar esta observación? Esta acción no se puede deshacer.');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                              Eliminar
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+
+                      <div class="obs-html mt-1">{{ o.texto|safe }}</div>
+                    </div>
+                  {% endfor %}
+                {% else %}
+                  <div class="text-muted fst-italic">Sin observaciones aún.</div>
+                {% endif %}
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- Precarga desde backend (queda listo para que tu JS lo use) -->
+  <script>
+    window.__INIT_MEDICIONES__ = {{ init_mediciones_json|default:"{}"|safe }};
+    window.__INIT_ANALISIS__   = {{ init_analisis_json|default:"[]"|safe }};
+  </script>
+
+  <script src="{% static 'IngresoDatos/js/analisis_agua_clone.js' %}?v=100"></script>
+  <script src="{% static 'IngresoDatos/js/ver_datos_equipos.js' %}?v=9999"></script>
+  <script src="{% static 'ProyectoWebApp/vendor/tinymce/js/tinymce/tinymce.min.js' %}"></script>
+
+  <!-- TinyMCE obs -->
+  <script>
+    (function () {
+      const form = document.getElementById('msform');
+
+      const obsId = document.getElementById('obsId');
+      const editBar = document.getElementById('editBar');
+      const editLabel = document.getElementById('editLabel');
+      const btnCancelar = document.getElementById('btnCancelarEdicion');
+
+      function setModoNuevo() {
+        if (obsId) obsId.value = '';
+        if (editBar) editBar.style.display = 'none';
+        if (editLabel) editLabel.textContent = 'Editando historial';
+      }
+
+      function setModoEdit(id) {
+        if (obsId) obsId.value = id;
+        if (editBar) editBar.style.display = 'block';
+        if (editLabel) editLabel.textContent = 'Editando #' + id;
+      }
+
+      tinymce.init({
+        selector: '#obsText',
+        height: 220,
+        menubar: false,
+        branding: false,
+        license_key: 'gpl',
+        plugins: 'lists link table code',
+        toolbar: 'undo redo | bold italic underline | bullist numlist | link | removeformat | code',
+        setup: function (editor) {
+          editor.on('init', function () {
+            setModoNuevo();
+
+            document.addEventListener('click', function (e) {
+              const btn = e.target.closest('.btnEditObs');
+              if (!btn) return;
+
+              const id = btn.dataset.id;
+              const html = btn.dataset.html || '';
+
+              setModoEdit(id);
+              editor.setContent(html);
+              editor.focus();
+
+              const card = document.getElementById('obsEditorCard');
+              if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+            if (btnCancelar) {
+              btnCancelar.addEventListener('click', () => {
+                setModoNuevo();
+                editor.setContent('');
+                editor.focus();
+
+                const card = document.getElementById('obsEditorCard');
+                if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              });
+            }
+          });
+        }
+      });
+
+      if (form) {
+        form.addEventListener('submit', function () {
+          if (window.tinymce) tinymce.triggerSave();
+        });
+      }
+    })();
+  </script>
 
 </main>
 {% endblock %}
-

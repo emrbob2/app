@@ -43,7 +43,7 @@
                       <h2>Reportes — <b>Clientes</b></h2>
 
                       <div class="d-flex align-items-center gap-2 ms-md-auto">
-                        <!-- Buscador (apunta a Reportes:lista_clientes) -->
+                        <!-- Buscador -->
                         <form class="d-flex" method="get" action="{% url 'Reportes:lista_clientes' %}">
                           <input
                             type="search"
@@ -55,7 +55,7 @@
                           <button class="btn btn-sm btn-outline-light" type="submit">Buscar</button>
                         </form>
 
-                        <!-- Limpiar búsqueda -->
+                        <!-- Limpiar -->
                         {% if q %}
                           <a class="btn btn-sm btn-outline-secondary" href="{% url 'Reportes:lista_clientes' %}">Limpiar</a>
                         {% endif %}
@@ -86,7 +86,6 @@
                       <table class="table table-striped table-hover align-middle">
                         <thead class="table-primary">
                           <tr>
-                            <th scope="col" class="d-none d-md-table-cell">Logo</th>
                             <th scope="col">Nombre</th>
                             <th scope="col" class="d-none d-sm-table-cell">RUC</th>
                             <th scope="col" class="d-none d-md-table-cell">Provincia</th>
@@ -100,16 +99,8 @@
                         </thead>
 
                         <tbody>
-                          {% for cliente in clientes %}
+                          {% for cliente in page_obj %}
                           <tr>
-                            <td class="d-none d-md-table-cell">
-                              {% if cliente.logo %}
-                                <img src="{{ cliente.logo.url }}" alt="Logo {{ cliente.nombre }}" width="60" height="60" class="img-thumbnail">
-                              {% else %}
-                                <span class="text-muted">Sin Logo</span>
-                              {% endif %}
-                            </td>
-
                             <td>{{ cliente.nombre|default:"—" }}</td>
                             <td class="d-none d-sm-table-cell">{{ cliente.ruc|default:"—" }}</td>
                             <td class="d-none d-md-table-cell">{% firstof cliente.provincia.nombre "Sin Provincia" %}</td>
@@ -120,31 +111,19 @@
                             <td class="d-none d-lg-table-cell">{% firstof cliente.sector_industrial.nombre "Sin Sector" %}</td>
 
                             <td class="text-nowrap">
-                              <!-- Acción principal: Reporte (preview) -->
-                              <a href="{% url 'Reportes:reporte_cliente' cliente.id %}"
-                                 class="btn btn-sm btn-primary d-inline-flex align-items-center justify-content-center"
-                                 aria-label="Reporte de {{ cliente.nombre }}"
-                                 title="Reporte">
-                                <!-- icono gráfico -->
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                  <path d="M3 3v18h18"/>
-                                  <rect x="7" y="12" width="3" height="6"/>
-                                  <rect x="12" y="8" width="3" height="10"/>
-                                  <rect x="17" y="5" width="3" height="13"/>
-                                </svg>
-                                <span class="ms-1">Reporte</span>
-                              </a>
+                              <div class="d-inline-flex align-items-center gap-2">
 
-                              <!-- (Opcional) PDF si lo habilitas -->
-                              <!--
-                              <a href="{% url 'Reportes:reporte_cliente_pdf' cliente.id %}"
-                                 class="btn btn-sm btn-outline-secondary ms-1"
-                                 title="PDF">
-                                PDF
-                              </a>
-                              -->
+                                <!-- 1) Configuración (siempre activo) -->
+
+                                <a href="{% url 'Reportes:configuracion_cliente' cliente.id %}"
+                                  class="btn btn-sm btn-secondary d-inline-flex align-items-center justify-content-center gap-2"
+                                  title="Configuración"
+                                  aria-label="Configuración de {{ cliente.nombre }}">
+                                  <img src="{% static 'ProyectoWebApp/vendor/icons/config.svg' %}" alt="Config" width="18" height="18">
+                                  <span class="d-none d-md-inline">Config</span>
+                                </a>
+
+                              </div>
                             </td>
                           </tr>
                           {% empty %}

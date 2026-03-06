@@ -1,22 +1,14 @@
 // static/ProyectoWebApp/js/agregar_contacto.js
-// - El botón "Eliminar contacto" aparece en CADA tarjeta
-// - Permite dejar 0 contactos si ALLOW_ZERO_CONTACTS = true
-// - Renumera ids/for de labels
-// - Validación simple de email/teléfono/duplicados
 document.addEventListener('DOMContentLoaded', () => {
   const container = document.getElementById('contactos-container');
   if (!container) return;
 
   const btnAgregar = document.getElementById('agregar-contacto');
-
-  // ¿Se permite que queden 0 contactos?
   const ALLOW_ZERO_CONTACTS = true;
 
-  // Guarda una plantilla del primer contacto para recrearlo si el contenedor queda vacío
   const TEMPLATE_HTML =
     (container.querySelector('.contacto-item')?.outerHTML || '').trim() || null;
 
-  // ---- helpers ----
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const phoneDigits = s => (s || '').replace(/\D+/g, '');
 
@@ -54,14 +46,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const wrap = document.createElement('div');
     wrap.innerHTML = TEMPLATE_HTML;
     const el = wrap.firstElementChild;
-    // Asegurar que el botón eliminar esté visible y habilitado
     const del = el.querySelector('.eliminar-contacto');
     if (del) { del.classList.remove('d-none'); del.disabled = false; }
     limpiar(el);
     return el;
   }
 
-  // ---- agregar ----
   btnAgregar?.addEventListener('click', () => {
     let nuevo;
     const base = container.querySelector('.contacto-item');
@@ -78,11 +68,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     container.appendChild(nuevo);
     renumerarContactos();
-
     requestAnimationFrame(() => nuevo.querySelector('input')?.focus());
   });
 
-  // ---- eliminar (delegación) ----
   container.addEventListener('click', (e) => {
     const btn = e.target.closest('.eliminar-contacto');
     if (!btn) return;
@@ -96,7 +84,6 @@ document.addEventListener('DOMContentLoaded', () => {
     renumerarContactos();
   });
 
-  // ---- validación al enviar ----
   const form = document.getElementById('msform');
   form?.addEventListener('submit', (e) => {
     const items = container.querySelectorAll('.contacto-item');
@@ -126,9 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // ---- init ----
   renumerarContactos();
-  // Muestra/habilita el botón eliminar del primer bloque inicial
   container.querySelectorAll('.eliminar-contacto').forEach(b => {
     b.classList.remove('d-none');
     b.disabled = false;

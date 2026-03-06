@@ -18,77 +18,87 @@
 
     <!-- CSS personalizado footer-->
     <link href="{% static 'ProyectoWebApp/css/gestion-footer.css' %}" rel="stylesheet">
-
 </head>
 
 <body>
     <div class="contenedor">
-        <!--Inicio Header--> 
+        <!--Inicio Header-->
         <header>
-        
-            <!-- Inicio Menú de Navegación--> 
+            <!-- Inicio Menú de Navegación-->
             <nav class="navbar navbar-expand-md navbar-custom">
                 <div class="container-fluid">
                     <a class="navbar-brand text-nowrap fw-bold" href="{% url 'Inicio' %}" style="margin-right: 60px;">AQUAPROOF</a>
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerDemo02"
                       aria-controls="navbarTogglerDemo02" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+                        <span class="navbar-toggler-icon"></span>
                     </button>
+
                     <div class="collapse navbar-collapse" id="navbarTogglerDemo02">
                         <ul class="navbar-nav ms-auto">
+
                             <li class="nav-item">
-                                <a class="nav-link flex-column align-items-center text-center {% if request.path == '/' %}active{% endif %}" href="{% url 'Inicio' %}">
+                                <a class="nav-link flex-column align-items-center text-center {% if request.path == '/' %}active{% endif %}"
+                                   href="{% url 'Inicio' %}">
                                     <img src="{% static 'ProyectoWebApp/vendor/icons/home.svg'%}" alt="Home" width="16" height="16" class="me-2">
                                     <span>Home</span>
                                 </a>
                             </li>
+
                             <li class="nav-item">
-                                <a class="nav-link flex-column align-items-center text-center {% if request.resolver_match.url_name == 'lista_cliente' %}active{% endif %}" href="{% url 'lista_cliente' %}">
+                                <a class="nav-link flex-column align-items-center text-center {% if request.resolver_match.url_name == 'lista_cliente' %}active{% endif %}"
+                                   href="{% url 'lista_cliente' %}">
                                     <img src="{% static 'ProyectoWebApp/vendor/icons/Info.svg'%}" alt="Información" width="16" height="16" class="me-2">
                                     <span>Info del Cliente</span>
                                 </a>
                             </li>
+
                             <li class="nav-item">
-                                <a class="nav-link flex-column align-items-center text-center {% if request.resolver_match.namespace == 'IngresoDatos' or request.resolver_match.url_name == 'ingreso_datos' %}active{% endif %}" href="{% url 'IngresoDatos:ingreso_datos' %}">
+                                <a class="nav-link flex-column align-items-center text-center {% if request.resolver_match.namespace == 'IngresoDatos' or request.resolver_match.url_name == 'ingreso_datos' %}active{% endif %}"
+                                   href="{% url 'IngresoDatos:ingreso_datos' %}">
                                     <img src="{% static 'ProyectoWebApp/vendor/icons/input.svg'%}" alt="Ingreso" width="16" height="16" class="me-2">
                                     <span>Ingreso de datos</span>
                                 </a>
                             </li>
-                            
+
+                            <!-- ✅ Generación de reportes -> Reportes app -->
                             <li class="nav-item">
-                                <a class="nav-link flex-column align-items-center text-center {% if request.resolver_match.url_name == 'generacion_reportes' %}active{% endif %}" href="{% url 'generacion_reportes' %}">
-                                    <img src="{% static 'ProyectoWebApp/vendor/icons/report.svg'%}" alt="Ingreso" width="16" height="16" class="me-2">
+                                <a class="nav-link flex-column align-items-center text-center {% if request.resolver_match.namespace == 'Reportes' %}active{% endif %}"
+                                   href="{% url 'Reportes:lista_clientes' %}">
+                                    <img src="{% static 'ProyectoWebApp/vendor/icons/report.svg'%}" alt="Reportes" width="16" height="16" class="me-2">
                                     <span>Generación de reportes</span>
                                 </a>
                             </li>
+
                             <li class="nav-item">
-                                <a class="nav-link flex-column align-items-center text-center
-                                {% if request.resolver_match.namespace == 'DatosHistoricos' %}active{% endif %}"
-                                href="{% url 'DatosHistoricos:datos_historicos' %}">
-                                <img src="{% static 'ProyectoWebApp/vendor/icons/chart.svg'%}" alt="Ingreso" width="16" height="16" class="me-2">
-                                <span>Históricos y gráficos</span>
+                                <a class="nav-link flex-column align-items-center text-center {% if request.resolver_match.namespace == 'DatosHistoricos' %}active{% endif %}"
+                                   href="{% url 'DatosHistoricos:datos_historicos' %}">
+                                    <img src="{% static 'ProyectoWebApp/vendor/icons/chart.svg'%}" alt="Históricos" width="16" height="16" class="me-2">
+                                    <span>Históricos y gráficos</span>
                                 </a>
                             </li>
+
                             <li class="nav-item">
-                                <a class="nav-link flex-column align-items-center text-center {% if request.resolver_match.url_name == 'planificacion' %}active{% endif %}" href="{% url 'planificacion' %}">
-                                    <img src="{% static 'ProyectoWebApp/vendor/icons/calendar.svg'%}" alt="Gráficos" width="16" height="16" class="me-2">
+                                <a class="nav-link flex-column align-items-center text-center {% if request.resolver_match.url_name == 'planificacion' %}active{% endif %}"
+                                   href="{% url 'planificacion' %}">
+                                    <img src="{% static 'ProyectoWebApp/vendor/icons/calendar.svg'%}" alt="Planificación" width="16" height="16" class="me-2">
                                     <span>Planificación - Cumplimiento</span>
                                 </a>
                             </li>
+
                         </ul>
                     </div>
                 </div>
             </nav>
         </header>
-        <!--Fin Header--> 
+        <!--Fin Header-->
 
-        <!--contenido que se va a cambiar--> 
+        <!--contenido que se va a cambiar-->
         {% block content %}{% endblock %}
 
         <footer>
              <p>© 2025 AQUAPROOF - Todos los derechos reservados</p>
              <p>
-                <a href="#">Política de privacidad</a> | 
+                <a href="#">Política de privacidad</a> |
                 <a href="#">Términos y condiciones</a>
              </p>
         </footer>

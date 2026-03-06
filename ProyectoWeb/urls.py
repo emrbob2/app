@@ -6,17 +6,17 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
 
-    # ✅ Autenticación estándar de Django (login, logout, reset, etc.)
+    # Auth
     path('accounts/', include('django.contrib.auth.urls')),
 
-    # Tu app raíz
-    path('', include('ProyectoWebApp.urls')),
-
-    # Otras apps
+    # Apps (prefijos específicos primero)
+    path('reportes/', include(('Reportes.urls', 'Reportes'), namespace='Reportes')),
     path('ingreso_datos/', include(('IngresoDatos.urls', 'IngresoDatos'), namespace='IngresoDatos')),
     path('datos_historicos/', include(('DatosGrafica.urls', 'DatosHistoricos'), namespace='DatosHistoricos')),
+
+    # ✅ App raíz AL FINAL (para que no se coma todo)
+    path('', include('ProyectoWebApp.urls')),
 ]
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-

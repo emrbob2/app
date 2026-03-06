@@ -360,37 +360,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ==========================
   // 3) Antes de enviar el form (Vista previa / Guardar gráficos)
-  //    aquí armamos EXACTO lo que tu view espera:
-  //    fecha_ini, fecha_fin, vars_por_equipo (JSON) y equipos_sel (lista)
   // ==========================
   form.addEventListener("submit", (e) => {
-    const submitter = e.submitter; // botón que disparó el submit
+    const submitter = e.submitter;
     if (!submitter) return;
 
     const accion = submitter.value;
     if (accion !== "guardar_y_ver" && accion !== "guardar_graficos") return;
 
-    // fechas globales: usamos el primer bloque
     const firstBlock = document.querySelector(".historico-bloque");
     const fi = firstBlock?.querySelector(".fecha-ini")?.value || "";
     const ff = firstBlock?.querySelector(".fecha-fin")?.value || "";
 
-    // equipos seleccionados
     const selects = Array.from(document.querySelectorAll(".equipo-select"));
     const equiposIds = selects.map(s => s.value).filter(v => v);
 
-    // vars_por_equipo: mismas variables para cada equipo seleccionado
     const varsPorEquipo = {};
     equiposIds.forEach(eid => {
       varsPorEquipo[String(eid)] = selectedVars.slice();
     });
 
-    // hidden inputs
     document.getElementById("h_fecha_ini").value = fi;
     document.getElementById("h_fecha_fin").value = ff;
     document.getElementById("h_vars_por_equipo").value = JSON.stringify(varsPorEquipo);
 
-    // equipos_sel list (IMPORTANTE: name="equipos_sel")
     const cont = document.getElementById("equiposSelContainer");
     cont.innerHTML = "";
     equiposIds.forEach(eid => {
